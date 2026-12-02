@@ -1,0 +1,148 @@
+/* Styles for the interactive figures in the blood donation reflection post.
+   Look follows the Screen Works technical-drawing style (see screen-works.css). */
+
+/* Classes are created from JS, so PurgeCSS cannot see them in the built HTML. */
+/* purgecss start ignore */
+
+.blood-figure {
+  --blood-red: #d1344a;
+  --blood-red-dark: #8f1d2e;
+  --blood-ok: #1e8e4e;
+  --blood-bad: #c0392b;
+
+  position: relative;
+  margin: 2.5rem 0 0.75rem;
+  padding: var(--sw-gap);
+  border-radius: var(--sw-radius);
+  background: var(--sw-paper);
+  color: var(--sw-ink);
+  font-family: var(--sw-font);
+  font-weight: 500;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+html[data-theme="dark"] .blood-figure {
+  --blood-ok: #4fd18a;
+  --blood-bad: #ff7b6b;
+}
+
+.blood-placeholder {
+  margin: 0;
+  color: var(--sw-muted);
+}
+
+.blood-caption {
+  margin: 0.75rem 0 2.25rem;
+  color: var(--sw-muted);
+  font-size: 0.85rem;
+}
+
+.blood-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.9rem;
+}
+
+.blood-label {
+  color: var(--sw-muted);
+  font-size: 0.8rem;
+  margin-right: 0.25rem;
+}
+
+.blood-btn {
+  min-width: 3rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--sw-metal);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sw-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.blood-btn:hover,
+.blood-btn:focus-visible {
+  border-color: var(--sw-accent);
+}
+
+.blood-btn[aria-pressed="true"] {
+  background: var(--sw-accent);
+  border-color: var(--sw-accent);
+  color: #fff;
+}
+
+.blood-btn.is-ok {
+  border-color: var(--blood-ok);
+  color: var(--blood-ok);
+}
+
+.blood-btn.is-ok[aria-pressed="true"] {
+  background: var(--sw-accent);
+  color: #fff;
+}
+
+.blood-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+}
+
+.blood-svg text {
+  font-family: var(--sw-font);
+  fill: var(--sw-ink);
+}
+
+.blood-result {
+  margin: 0.6rem 0 0;
+  color: var(--sw-muted);
+}
+
+.blood-result b {
+  color: var(--sw-ink);
+}
+
+.blood-ok {
+  color: var(--blood-ok);
+}
+
+.blood-bad {
+  color: var(--blood-bad);
+}
+
+/* Moving parts. */
+.blood-cell {
+  transition: transform 1.6s ease-in-out;
+}
+
+.blood-anti {
+  animation: blood-bob 3s ease-in-out infinite;
+}
+
+@keyframes blood-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.blood-drop {
+  transition: opacity 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blood-anti {
+    animation: none;
+  }
+  .blood-cell {
+    transition: none;
+  }
+}
+
+/* purgecss end ignore */
