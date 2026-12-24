@@ -27,6 +27,18 @@ const latest = (await getProjects()).sort((a, b) => b.data.date.getTime() - a.da
       </div>
       <Content />
 
+      <section class="home-section">
+        <h2>news</h2>
+        <dl class="latest-projects">
+          <div>
+            <dt>Dec 2026</dt>
+            <dd>
+              Our paper <a href="/works/#loc2026prism">PRISM: A Multi-Dimensional Benchmark for Evaluating LLM Peer Reviewers</a> was accepted at ICLR 2027.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="publications home-section">
         <h2><a href="/works/#research">selected publications</a></h2>
         <Publications publications={selected} />
