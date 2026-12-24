@@ -37,6 +37,13 @@ test("main pages load only their own scripts and offer search", async () => {
   }
 });
 
+test("project and policy pages mark works as current in the menu", async () => {
+  for (const route of ["projects/infi/index.html", "works/robot-policy/index.html"]) {
+    const html = await readFile(new URL(`../astro/dist/${route}`, import.meta.url), "utf8");
+    assert.match(html, /<a class="nav-link" href="\/works\/" aria-current="page"/, route);
+  }
+});
+
 test("search and the agent index list every post, project and policy page", async () => {
   const [search, llms, sitemap] = await Promise.all(
     ["search.json", "llms.txt", "sitemap.xml"].map((path) => readFile(new URL(`../astro/dist/${path}`, import.meta.url), "utf8"))

@@ -33,6 +33,7 @@
   let entries: (SearchEntry & { foldedTitle: string; folded: string })[] | undefined;
   let options: HTMLAnchorElement[] = [];
   let selected = 0;
+  let loading: Promise<void> | undefined;
 
   async function load() {
     const response = await fetch("/search.json");
@@ -111,9 +112,11 @@
     if (entries) return;
     status.textContent = "Loading…";
     try {
-      await load();
+      // Reopening while the index loads waits for the same request.
+      await (loading ??= load());
       update();
     } catch {
+      loading = undefined;
       status.textContent = "Search could not load. Check your connection and open it again.";
     }
   }

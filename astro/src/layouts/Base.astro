@@ -19,7 +19,9 @@ interface Props {
 const { title, description, keywords, published, bodyClass } = Astro.props;
 const isHome = Astro.url.pathname === "/";
 const url = new URL(Astro.url.pathname, SITE_URL).href;
-const isCurrent = (href: string) => (href === "/" ? isHome : Astro.url.pathname.startsWith(href));
+// Project pages belong to works.
+const path = Astro.url.pathname.replace(/^\/projects\//, "/works/");
+const isCurrent = (href: string) => (href === "/" ? isHome : path.startsWith(href));
 
 const university = { "@type": "CollegeOrUniversity", name: "VinUniversity", url: "https://vinuni.edu.vn/" };
 const structuredData = {
