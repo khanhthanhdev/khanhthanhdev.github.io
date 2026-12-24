@@ -22,6 +22,5 @@ export const SOCIAL_LINKS = [
 export const NAV = [
   { label: "about", href: "/" },
   { label: "works", href: "/works/" },
-  { label: "paper-read", href: "/paper-read/" },
   { label: "cv", href: "/cv/" },
 ];

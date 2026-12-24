@@ -7,7 +7,7 @@ import { cvPage } from "../../lib/resume";
 
 /** Files that scripts and stylesheets load at run time, so no page names them. */
 const RUNTIME_FOLDERS = ["img/cv", "json/cv", "js/robot-policy", "robot/nexarm"];
-const PAGE_STYLES = ["css/paper-read.css", "css/robot-policy.css", "css/screen-works.css"];
+const PAGE_STYLES = ["css/robot-policy.css", "css/screen-works.css"];
 
 /** Publishes only the assets that the pages use, at their existing URLs. */
 export async function getStaticPaths() {
