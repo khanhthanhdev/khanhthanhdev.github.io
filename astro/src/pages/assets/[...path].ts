@@ -4,6 +4,7 @@ import type { APIRoute } from "astro";
 import { transform } from "esbuild";
 import { getPolicies, getPosts, getProjects } from "../../lib/content";
 import { cvPage } from "../../lib/resume";
+import { AUTHOR } from "../../lib/site";
 
 /** Files that scripts and stylesheets load at run time, so no page names them. */
 const RUNTIME_FOLDERS = ["img/cv", "json/cv", "js/robot-policy", "robot/nexarm"];
@@ -18,6 +19,7 @@ export async function getStaticPaths() {
       [...(rendered?.html ?? "").matchAll(/"(\/assets\/[^"#?]+)/g)].map((match) => match[1])
     ),
     (await cvPage()).cv_pdf,
+    new URL(AUTHOR.image).pathname,
   ];
   const runtime = RUNTIME_FOLDERS.map(async (folder) => {
     const files = await readdir(`../assets/${folder}`, { recursive: true, withFileTypes: true });

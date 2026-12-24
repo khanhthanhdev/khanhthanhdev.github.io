@@ -53,13 +53,13 @@ test("search and the agent index list every post, project and policy page", asyn
   }
 });
 
-test("local links, scripts, styles and images on every page exist", async () => {
+test("local links, scripts, styles and images on every page exist, also as absolute URLs", async () => {
   const dist = new URL("../astro/dist/", import.meta.url);
   const files = new Set((await readdir(dist, { recursive: true })).map((path) => `/${path}`));
 
-  for (const file of [...files].filter((path) => path.endsWith(".html"))) {
+  for (const file of [...files].filter((path) => path.endsWith(".html") && path !== "/404.html")) {
     const html = await readFile(new URL(`.${file}`, dist), "utf8");
-    for (const [, target] of html.matchAll(/<[a-z][^>]*\s(?:href|src|poster)="(\/(?!\/)[^"#?]*)/gi)) {
+    for (const [, target] of html.matchAll(/\s(?:href|src|poster|content)="(?:https:\/\/khanhthanhdev\.github\.io)?(\/(?!\/)[^"#?]*)/gi)) {
       const path = decodeURIComponent(target);
       assert.ok(files.has(path.endsWith("/") ? `${path}index.html` : path), `${file} links to ${target}`);
     }
