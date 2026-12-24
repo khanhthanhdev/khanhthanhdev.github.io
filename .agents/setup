@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb to build, test, and format this site without Docker.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+step() {
+  local label="$1" start=$SECONDS
+  shift
+  echo "==> $label"
+  "$@"
+  echo "    $label: $((SECONDS - start))s"
+}
+
+# Debian 13 ships Ruby 3.3, the same series CI uses. ImageMagick generates the responsive images.
+install_system_packages() {
+  local package missing=()
+  for package in ruby ruby-dev build-essential zlib1g-dev imagemagick; do
+    dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'ok installed' || missing+=("$package")
+  done
+  ((${#missing[@]})) || return 0
+  sudo apt-get update -qq
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "${missing[@]}"
+}
+
+# Gems go outside the checkout, so Jekyll, Prettier, and git never see them.
+install_gems() {
+  local bundler_version
+  bundler_version="$(awk '/^BUNDLED WITH/ { getline; print $1 }' Gemfile.lock)"
+  gem list --installed --exact bundler --version "$bundler_version" >/dev/null ||
+    sudo gem install --no-document bundler --version "$bundler_version"
+  bundle config set --global path "$HOME/.local/share/bundle"
+  bundle check || BUNDLE_FROZEN=true bundle install --jobs "$(nproc)"
+}
+
+# npm ci matches the lockfile exactly and reuses the npm cache, so it takes about 2 seconds.
+install_node_modules() {
+  npm ci --prefer-offline --no-audit --no-fund
+}
+
+step "System packages" install_system_packages
+step "Ruby gems" install_gems
+step "Node modules" install_node_modules

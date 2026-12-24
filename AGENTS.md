@@ -30,6 +30,16 @@ docker compose up --build
 docker compose down
 ```
 
+### Local Development (Amp Orbs)
+
+In an orb, `.agents/setup` has already installed Ruby, the gems, and the Node modules, so skip Docker and `npm install`:
+
+```bash
+JEKYLL_ENV=production bundle exec jekyll build # about 30 seconds
+npm run test:agentic                           # reads _site, so build first
+npx prettier . --check
+```
+
 ### Pre-Commit Checklist
 
 Before every commit, you **must** run these steps:
