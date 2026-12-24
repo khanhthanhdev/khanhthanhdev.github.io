@@ -1,0 +1,91 @@
+---
+import { faFilePdf, faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import ContentsSidebar from "../../components/ContentsSidebar.astro";
+import Icon from "../../components/Icon.astro";
+import Base from "../../layouts/Base.astro";
+import { cvPage, getResume } from "../../lib/resume";
+import { inlineMarkdown } from "../../lib/markdown";
+
+const { description, cv_pdf } = await cvPage();
+const { contact, summary, timelines, lists } = await getResume();
+const sections = ["Contact Information", "Professional Summary", ...timelines.map(({ title }) => title), ...lists.map(({ title }) => title)];
+const slug = (title: string) => title.toLowerCase().replaceAll(" ", "-");
+const headings = sections.map((text) => ({ depth: 2, slug: slug(text), text }));
+---
+
+<Base title="CV" description={description}>
+  <div class="toc-sidebar-container">
+    <ContentsSidebar headings={headings} />
+    <div class="post">
+      <header class="post-header">
+        <h1 class="post-title">CV</h1>
+        <p class="post-description">{description}</p>
+        <a href={cv_pdf} target="_blank"><Icon icon={faFilePdf} /> View my PDF CV</a>
+      </header>
+      <article class="resume">
+        <section>
+          <h2 id="contact-information">Contact Information</h2>
+          <dl>
+            {
+              contact.map(([label, value]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+        <section>
+          <h2 id="professional-summary">Professional Summary</h2>
+          <p>{summary}</p>
+        </section>
+        {
+          timelines.map(({ title, entries }) => (
+            <section>
+              <h2 id={slug(title)}>{title}</h2>
+              <ul class="resume-entries">
+                {entries.map(async ({ period, location, heading, url, organization, note, items }) => (
+                  <li>
+                    <div class="resume-period">
+                      {period && <span>{period}</span>}
+                      {location && (
+                        <small>
+                          <Icon icon={faLocationDot} /> {location}
+                        </small>
+                      )}
+                    </div>
+                    <div>
+                      <h3>{url ? <a href={url}>{heading}</a> : heading}</h3>
+                      {organization && <p>{organization}</p>}
+                      {note && <p set:html={await inlineMarkdown(note)} />}
+                      {items.length > 0 && (
+                        <ul>
+                          {items.map(async (item) => (
+                            <li set:html={await inlineMarkdown(item)} />
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+        {
+          lists.map(({ title, entries }) => (
+            <section>
+              <h2 id={slug(title)}>{title}</h2>
+              {entries.map(([name, value]) => (
+                <p>
+                  <strong>{name}:</strong> {value}
+                </p>
+              ))}
+            </section>
+          ))
+        }
+      </article>
+    </div>
+  </div>
+</Base>

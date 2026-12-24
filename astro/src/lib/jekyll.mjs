@@ -55,7 +55,12 @@ export const convertLiquid = (markdown, id, posts) =>
     .map((text, index) => (index % 2 ? text : convert(text, id, posts)))
     .join("");
 
-/** Remark plugin for Jekyll content: Liquid, and the kramdown syntax that standard Markdown lacks. */
+/**
+ * Remark plugin for Jekyll content: Liquid, and the kramdown syntax that standard Markdown lacks.
+ *
+ * @this {import("unified").Processor}
+ * @param {{ posts: { id: string; url: string; series?: string; part?: number }[] }} options
+ */
 export function jekyllSyntax({ posts }) {
   const parse = this.parser;
   this.parser = (document, file) => {

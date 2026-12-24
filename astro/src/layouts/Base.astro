@@ -13,9 +13,10 @@ interface Props {
   keywords?: string;
   /** Publication date; its presence marks the page as an article. */
   published?: Date;
+  bodyClass?: string;
 }
 
-const { title, description, keywords, published } = Astro.props;
+const { title, description, keywords, published, bodyClass } = Astro.props;
 const isHome = Astro.url.pathname === "/";
 const url = new URL(Astro.url.pathname, SITE_URL).href;
 const isCurrent = (href: string) => (href === "/" ? isHome : Astro.url.pathname.startsWith(href));
@@ -60,6 +61,7 @@ const structuredData = {
     <meta property="og:image" content={AUTHOR.image} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@khanhthanhdev" />
+    <link rel="alternate" type="application/atom+xml" title={AUTHOR.name} href="/feed.xml" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👨🏻‍💻</text></svg>" />
     <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
@@ -75,7 +77,7 @@ const structuredData = {
       }
     </script>
   </head>
-  <body class="fixed-top-nav">
+  <body class:list={["fixed-top-nav", bodyClass]}>
     <header>
       <nav class="navbar navbar-light" aria-label="Main">
         <div class="container">
@@ -120,7 +122,9 @@ const structuredData = {
       <div class="reading-progress" aria-hidden="true"></div>
     </header>
 
-    <main class="container mt-5"><slot /></main>
+    <slot name="main">
+      <main class="container mt-5"><slot /></main>
+    </slot>
 
     <footer class="mt-5">
       <div class="container">&copy; Copyright {new Date().getFullYear()} {AUTHOR.name}</div>

@@ -1,21 +1,30 @@
 import { readdir, readFile } from "node:fs/promises";
-import { extname } from "node:path";
+import { extname, join, relative } from "node:path";
 import type { APIRoute } from "astro";
 import { transform } from "esbuild";
-import { getPosts } from "../../lib/content";
+import { getPolicies, getPosts, getProjects } from "../../lib/content";
+import { cvPage } from "../../lib/resume";
 
-/** Files that figure scripts fetch at run time, so no page names them. */
-const FETCHED_FOLDERS = ["img/cv", "json/cv"];
+/** Files that scripts and stylesheets load at run time, so no page names them. */
+const RUNTIME_FOLDERS = ["img/cv", "json/cv", "js/robot-policy", "robot/nexarm"];
+const PAGE_STYLES = ["css/paper-read.css", "css/robot-policy.css", "css/screen-works.css"];
 
-/** Publishes only the scripts, styles and data that the pages use, at their existing URLs. */
+/** Publishes only the assets that the pages use, at their existing URLs. */
 export async function getStaticPaths() {
-  const paths = (await getPosts()).flatMap(({ data, rendered }) => [
-    ...data.css,
-    ...data.js,
-    ...[...(rendered?.html ?? "").matchAll(/"(\/assets\/[^"#?]+)/g)].map((match) => match[1]),
-  ]);
-  const fetched = FETCHED_FOLDERS.map(async (folder) => (await readdir(`../assets/${folder}`)).map((file) => `/assets/${folder}/${file}`));
-  return [...new Set([...paths, ...(await Promise.all(fetched)).flat()])].map((path) => ({ params: { path: path.replace("/assets/", "") } }));
+  const articles = [...(await getPosts()), ...(await getProjects())];
+  const urls = [
+    ...articles.flatMap(({ data }) => [...data.css, ...data.js]),
+    ...[...articles, ...(await getPolicies())].flatMap(({ rendered }) =>
+      [...(rendered?.html ?? "").matchAll(/"(\/assets\/[^"#?]+)/g)].map((match) => match[1])
+    ),
+    (await cvPage()).cv_pdf,
+  ];
+  const runtime = RUNTIME_FOLDERS.map(async (folder) => {
+    const files = await readdir(`../assets/${folder}`, { recursive: true, withFileTypes: true });
+    return files.filter((file) => file.isFile()).map((file) => relative("../assets", join(file.parentPath, file.name)));
+  });
+  const paths = [...urls.map((url) => url.replace("/assets/", "")), ...PAGE_STYLES, ...(await Promise.all(runtime)).flat()];
+  return [...new Set(paths)].map((path) => ({ params: { path } }));
 }
 
 export const GET: APIRoute = async ({ params }) => {

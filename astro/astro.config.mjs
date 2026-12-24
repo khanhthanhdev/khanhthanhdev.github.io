@@ -9,8 +9,9 @@ import { readPostIndex } from "./src/lib/posts.mjs";
 export default defineConfig({
   site: "https://khanhthanhdev.github.io",
   trailingSlash: "always",
-  redirects: { "/publications/": "/works/#research" },
+  redirects: { "/publications/": "/works/#research", "/projects/": "/works/#projects" },
   markdown: {
+    syntaxHighlight: { type: "shiki", excludeLangs: ["math", "mermaid"] },
     shikiConfig: { theme: "github-light" },
     processor: unified({
       // The posts write inline and display math as $$...$$, so a single $ stays a dollar sign.

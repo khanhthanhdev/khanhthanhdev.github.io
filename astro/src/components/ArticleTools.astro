@@ -1,11 +1,31 @@
 ---
-// A copy button on code blocks and a full-size view of figures, for pages with long-form content.
+// Mermaid diagrams, a copy button on code blocks and a full-size view of figures, for pages with long-form content.
 ---
 
-<dialog class="zoom" aria-label="Image at full size"><img alt="" /></dialog>
+<dialog class="zoom" aria-label="Full size"></dialog>
 
 <script>
-  for (const block of document.querySelectorAll<HTMLElement>("article pre:not(.mermaid)")) {
+  const dialog = document.querySelector<HTMLDialogElement>(".zoom")!;
+  dialog.addEventListener("click", () => dialog.close());
+
+  /** Wraps a figure in a button that shows a copy of it at full size. */
+  function makeZoomable(figure: Element, label: string) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "zoom-button";
+    button.setAttribute("aria-label", label);
+    figure.replaceWith(button);
+    button.append(figure);
+    button.addEventListener("click", () => {
+      const copy = figure.cloneNode(true) as HTMLElement | SVGElement;
+      if (copy instanceof HTMLImageElement) copy.sizes = "100vw";
+      else copy.style.maxWidth = "none";
+      dialog.replaceChildren(copy);
+      dialog.showModal();
+    });
+  }
+
+  for (const block of document.querySelectorAll<HTMLElement>("article pre:not(:has(> .language-mermaid))")) {
     const wrapper = document.createElement("div");
     wrapper.className = "code-display-wrapper";
     const button = document.createElement("button");
@@ -24,22 +44,18 @@
     wrapper.append(block, button);
   }
 
-  const dialog = document.querySelector<HTMLDialogElement>(".zoom")!;
-  const enlarged = dialog.querySelector("img")!;
-  for (const image of document.querySelectorAll<HTMLImageElement>("article figure > p > img")) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "zoom-button";
-    button.setAttribute("aria-label", `Enlarge image: ${image.alt}`);
-    image.replaceWith(button);
-    button.append(image);
-    button.addEventListener("click", () => {
-      enlarged.srcset = image.srcset;
-      enlarged.sizes = "100vw";
-      enlarged.src = image.src;
-      enlarged.alt = image.alt;
-      dialog.showModal();
-    });
+  for (const image of document.querySelectorAll<HTMLImageElement>("article figure > p > img")) makeZoomable(image, `Enlarge image: ${image.alt}`);
+
+  const diagrams = document.querySelectorAll<HTMLElement>("article pre > code.language-mermaid");
+  if (diagrams.length) {
+    const { default: mermaid } = await import("mermaid");
+    mermaid.initialize({ startOnLoad: false, theme: "default" });
+    for (const [index, code] of diagrams.entries()) {
+      const { svg } = await mermaid.render(`diagram-${index}`, code.textContent!);
+      const figure = document.createElement("figure");
+      figure.innerHTML = svg;
+      code.parentElement!.replaceWith(figure);
+      makeZoomable(figure.firstElementChild!, "Enlarge diagram");
+    }
   }
-  dialog.addEventListener("click", () => dialog.close());
 </script>

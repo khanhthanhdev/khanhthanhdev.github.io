@@ -7,7 +7,6 @@ import Publications from "../../components/Publications.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
 import Base from "../../layouts/Base.astro";
 import { getPolicies, getPosts, getProjects, getPublications, policyUrl, postUrl, projectUrl, yearOf } from "../../lib/content";
-import { live } from "../../lib/site";
 
 const publications = await getPublications();
 const years = [...new Set(publications.map(({ year }) => year))];
@@ -113,7 +112,7 @@ const description = "Research pre-prints, benchmarks, and engineering projects i
 
     <section id="policies" class="works-section">
       <SectionHeading index="03" title="Robot Policy Explorer" lead="Step-by-step walkthroughs of the policies we train for the 6-DOF NexArm, each next to a 3D model of the arm." />
-      <a class="works-feature" href={live("/works/robot-policy/")}>
+      <a class="works-feature" href={"/works/robot-policy/"}>
         <span class="works-feature-icon"><Icon icon={faRobot} /></span>
         <span class="works-feature-text">
           <strong>Open the explorer</strong>

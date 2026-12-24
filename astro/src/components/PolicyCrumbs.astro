@@ -1,0 +1,23 @@
+---
+interface Props {
+  model?: string;
+}
+
+const { model } = Astro.props;
+---
+
+<nav class="rp-crumbs" aria-label="Breadcrumb">
+  <a href="/works/">works</a>
+  <span aria-hidden="true">/</span>
+  {
+    model ? (
+      <Fragment>
+        <a href="/works/robot-policy/">robot policy</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{model}</span>
+      </Fragment>
+    ) : (
+      <span aria-current="page">robot policy</span>
+    )
+  }
+</nav>

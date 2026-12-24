@@ -2,7 +2,6 @@ import { readFile } from "node:fs/promises";
 import { entries } from "bibtex-parse";
 import { getCollection, type CollectionEntry } from "astro:content";
 import { postPath, yearOf } from "./posts.mjs";
-import { live } from "./site";
 
 export { yearOf };
 
@@ -45,9 +44,9 @@ export const postUrl = (post: Post): string => postPath(post.id, post.data.date)
 
 export const getPolicies = async () => (await getCollection("policies")).sort((a, b) => a.data.order - b.data.order);
 
-export const projectUrl = (id: string) => live(`/projects/${id}/`);
+export const projectUrl = (id: string) => `/projects/${id}/`;
 
-export const policyUrl = (id: string) => live(`/works/robot-policy/${id}/`);
+export const policyUrl = (id: string) => `/works/robot-policy/${id}/`;
 
 export interface Publication {
   key: string;

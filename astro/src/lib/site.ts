@@ -19,12 +19,9 @@ export const SOCIAL_LINKS = [
   { label: "X", href: "https://twitter.com/khanhthanhdev", icon: faXTwitter },
 ];
 
-/** Pages the prototype does not have yet open on the live site. */
-export const live = (path: string) => `${SITE_URL}${path}`;
-
 export const NAV = [
   { label: "about", href: "/" },
   { label: "works", href: "/works/" },
-  { label: "paper-read", href: live("/paper-read/") },
-  { label: "cv", href: live("/cv/") },
+  { label: "paper-read", href: "/paper-read/" },
+  { label: "cv", href: "/cv/" },
 ];
