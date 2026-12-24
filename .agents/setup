@@ -36,6 +36,7 @@ install_gems() {
 # npm ci matches the lockfile exactly and reuses the npm cache, so it takes about 2 seconds.
 install_node_modules() {
   npm ci --prefer-offline --no-audit --no-fund
+  npm ci --prefix astro --prefer-offline --no-audit --no-fund
 }
 
 step "System packages" install_system_packages
