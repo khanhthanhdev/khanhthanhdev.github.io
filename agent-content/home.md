@@ -24,7 +24,6 @@ for collaborators and users.
 
 ## Explore
 
-- [Academics](https://khanhthanhdev.github.io/academics/)
 - [Projects](https://khanhthanhdev.github.io/projects/)
 - [Publications](https://khanhthanhdev.github.io/publications/)
 - [Blog](https://khanhthanhdev.github.io/blog/)
