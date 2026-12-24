@@ -24,7 +24,7 @@ function seriesNav(key, currentId, posts) {
 /** Written as a Markdown image, so Astro resizes it and adds its dimensions. */
 function figure(attributes) {
   const { path, title, caption } = Object.fromEntries([...attributes.matchAll(/(\w+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
-  const alt = (title ?? caption ?? "").replace(/[[\]]/g, "\\$&");
+  const alt = (title ?? caption ?? "").replace(/[\\[\]]/g, "\\$&");
   const image = `<figure>\n\n![${alt}](../${path.replace(/^\//, "")})\n\n`;
   return `${image}${caption ? `<figcaption class="caption">${escapeHtml(caption)}</figcaption>\n` : ""}</figure>`;
 }
