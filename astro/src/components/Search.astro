@@ -1,0 +1,143 @@
+<dialog id="search" class="search" aria-label="Search this site">
+  <input
+    type="text"
+    role="combobox"
+    aria-expanded="true"
+    aria-controls="search-results"
+    aria-autocomplete="list"
+    aria-label="Search this site"
+    placeholder="Search posts, projects and pages"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    enterkeyhint="go"
+  />
+  <div id="search-results" class="search-results" role="listbox" aria-label="Results"></div>
+  <p class="search-status" role="status"></p>
+</dialog>
+
+<script>
+  import type { SearchEntry } from "../pages/search.json";
+
+  const toggle = document.getElementById("search-toggle") as HTMLButtonElement;
+  const dialog = document.getElementById("search") as HTMLDialogElement;
+  const input = dialog.querySelector("input")!;
+  const list = document.getElementById("search-results")!;
+  const status = dialog.querySelector(".search-status")!;
+
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) toggle.querySelector(".search-shortcut")!.textContent = "⌘";
+
+  // Search ignores case and accents.
+  const fold = (text = "") => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+  let entries: (SearchEntry & { foldedTitle: string; folded: string })[] | undefined;
+  let options: HTMLAnchorElement[] = [];
+  let selected = 0;
+
+  async function load() {
+    const response = await fetch("/search.json");
+    if (!response.ok) throw new Error(`Search index: ${response.status}`);
+    const loaded: SearchEntry[] = await response.json();
+    entries = loaded.map((entry) => ({
+      ...entry,
+      foldedTitle: fold(entry.title),
+      folded: fold([entry.title, entry.description, entry.tags, entry.section].join(" ")),
+    }));
+  }
+
+  /** Every word must match. Titles count more than descriptions, and word starts more than word middles. */
+  function score(entry: NonNullable<typeof entries>[number], terms: string[]) {
+    let total = 0;
+    for (const term of terms) {
+      if (!entry.folded.includes(term)) return 0;
+      if (` ${entry.foldedTitle}`.includes(` ${term}`)) total += 4;
+      else if (entry.foldedTitle.includes(term)) total += 2;
+      else if (` ${entry.folded}`.includes(` ${term}`)) total += 1.5;
+      else total += 1;
+    }
+    return total;
+  }
+
+  function select(index: number) {
+    options[selected]?.setAttribute("aria-selected", "false");
+    selected = index;
+    const option = options[selected];
+    option?.setAttribute("aria-selected", "true");
+    option?.scrollIntoView({ block: "nearest" });
+    if (option) input.setAttribute("aria-activedescendant", option.id);
+    else input.removeAttribute("aria-activedescendant");
+  }
+
+  function update() {
+    if (!entries) return;
+    const terms = fold(input.value).split(/\s+/).filter(Boolean);
+    const found = terms.length
+      ? entries
+          .map((entry) => ({ entry, rank: score(entry, terms) }))
+          .filter(({ rank }) => rank > 0)
+          .sort((a, b) => b.rank - a.rank)
+          .map(({ entry }) => entry)
+      : entries;
+    options = found.map((entry, index) => {
+      const option = document.createElement("a");
+      option.id = `search-option-${index}`;
+      option.href = entry.url;
+      option.tabIndex = -1;
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", "false");
+      for (const [name, text] of [
+        ["title", entry.title],
+        ["section", entry.section],
+        ["description", entry.description],
+      ]) {
+        if (!text) continue;
+        const span = document.createElement("span");
+        span.className = `search-${name}`;
+        span.textContent = text;
+        option.append(span);
+      }
+      return option;
+    });
+    list.replaceChildren(...options);
+    list.scrollTop = 0;
+    select(0);
+    status.textContent = found.length ? (terms.length ? `${found.length} ${found.length === 1 ? "result" : "results"}` : "") : "Nothing found";
+  }
+
+  async function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.select();
+    if (entries) return;
+    status.textContent = "Loading…";
+    try {
+      await load();
+      update();
+    } catch {
+      status.textContent = "Search could not load. Check your connection and open it again.";
+    }
+  }
+
+  toggle.addEventListener("click", open);
+  input.addEventListener("input", update);
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing || !options.length) return;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (step) select((selected + step + options.length) % options.length);
+    else if (event.key === "Enter") options[selected].click();
+    else return;
+    event.preventDefault();
+  });
+  dialog.addEventListener("click", (event) => {
+    // A click on the backdrop targets the dialog itself; a link to this same page only moves within it.
+    if (event.target === dialog || (event.target as Element).closest("a")) dialog.close();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const typing = event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
+    const shortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "k";
+    if (!shortcut && (event.key !== "/" || typing || event.ctrlKey || event.metaKey || event.altKey)) return;
+    event.preventDefault();
+    open();
+  });
+</script>

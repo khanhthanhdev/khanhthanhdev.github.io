@@ -2,12 +2,11 @@
 import { faArrowRight, faCode, faGlobe, faGraduationCap, faPenNib, faRobot } from "@fortawesome/free-solid-svg-icons";
 import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
 import Icon from "../../components/Icon.astro";
 import Publications from "../../components/Publications.astro";
 import SectionHeading from "../../components/SectionHeading.astro";
 import Base from "../../layouts/Base.astro";
-import { getPosts, getProjects, getPublications, postUrl, yearOf } from "../../lib/content";
+import { getPolicies, getPosts, getProjects, getPublications, policyUrl, postUrl, projectUrl, yearOf } from "../../lib/content";
 import { live } from "../../lib/site";
 
 const publications = await getPublications();
@@ -15,7 +14,7 @@ const years = [...new Set(publications.map(({ year }) => year))];
 
 // Projects without an importance come last, oldest first.
 const projects = (await getProjects()).sort((a, b) => (a.data.importance ?? Infinity) - (b.data.importance ?? Infinity) || a.data.date.getTime() - b.data.date.getTime());
-const policies = (await getCollection("policies")).sort((a, b) => a.data.order - b.data.order);
+const policies = await getPolicies();
 const images = import.meta.glob<{ default: ImageMetadata }>("../../../../assets/img/projects/**/*.{png,jpg}");
 const imageOf = async (path: string) => (await images[`../../../..${path}`]()).default;
 
@@ -68,7 +67,7 @@ const description = "Research pre-prints, benchmarks, and engineering projects i
       <div class="works-grid">
         {
           projects.map(async ({ id, data }) => {
-            const url = live(`/projects/${id}/`);
+            const url = projectUrl(id);
             return (
               <article class="work-card">
                 <a class="work-card-media" href={url} tabindex="-1" aria-hidden="true">
@@ -125,7 +124,7 @@ const description = "Research pre-prints, benchmarks, and engineering projects i
       <div class="works-grid works-grid-compact">
         {
           policies.map(({ id, data }) => {
-            const url = live(`/works/robot-policy/${id}/`);
+            const url = policyUrl(id);
             return (
               <article class="work-card">
                 <div class="work-card-body">

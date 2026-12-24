@@ -1,0 +1,46 @@
+---
+import { faAngleDown, faList } from "@fortawesome/free-solid-svg-icons";
+import type { MarkdownHeading } from "astro";
+import Contents from "./Contents.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+---
+
+<div>
+  <aside id="toc-sidebar" class="toc-sidebar">
+    <div class="toc-sidebar-header">
+      <span class="toc-title">Table of Contents</span>
+      <button id="close-sidebar-btn" class="toc-close-btn" aria-label="Toggle table of contents" aria-expanded="true"><Icon icon={faAngleDown} /></button>
+    </div>
+    <nav class="toc-nav" aria-label="Table of contents"><Contents headings={Astro.props.headings} /></nav>
+  </aside>
+  <button id="open-sidebar-btn" class="toc-open-btn" hidden><Icon icon={faList} /> Table of Contents</button>
+</div>
+
+<script>
+  const sidebar = document.getElementById("toc-sidebar")!;
+  const open = document.getElementById("open-sidebar-btn")!;
+  const toggle = document.getElementById("close-sidebar-btn")!;
+  const setHidden = (hidden: boolean) => {
+    sidebar.classList.toggle("toc-sidebar-hidden", hidden);
+    toggle.setAttribute("aria-expanded", String(!hidden));
+    open.hidden = !hidden;
+  };
+  toggle.addEventListener("click", () => setHidden(!sidebar.classList.contains("toc-sidebar-hidden")));
+  open.addEventListener("click", () => setHidden(false));
+  // Below this width the list is a sheet over the text, so it starts closed.
+  if (matchMedia("(max-width: 991px)").matches) setHidden(true);
+
+  // Mark the last heading above the top of the viewport's reading area.
+  const links = [...sidebar.querySelectorAll<HTMLAnchorElement>("a")];
+  const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+  const update = () => {
+    const current = targets.findLastIndex((target) => target.getBoundingClientRect().top <= 100);
+    links.forEach((link, index) => link.classList.toggle("active", index === current));
+  };
+  addEventListener("scroll", update, { passive: true });
+  update();
+</script>

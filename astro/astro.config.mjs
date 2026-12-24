@@ -3,16 +3,21 @@ import { defineConfig } from "astro/config";
 import rehypeExternalLinks from "rehype-external-links";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
-import { resolveRelativeUrls } from "./src/lib/liquid.mjs";
+import { jekyllSyntax } from "./src/lib/jekyll.mjs";
+import { readPostIndex } from "./src/lib/posts.mjs";
 
 export default defineConfig({
   site: "https://khanhthanhdev.github.io",
   trailingSlash: "always",
   redirects: { "/publications/": "/works/#research" },
   markdown: {
+    shikiConfig: { theme: "github-light" },
     processor: unified({
       // The posts write inline and display math as $$...$$, so a single $ stays a dollar sign.
-      remarkPlugins: [resolveRelativeUrls, [remarkMath, { singleDollarTextMath: false }]],
+      remarkPlugins: [
+        [jekyllSyntax, { posts: readPostIndex("../_posts") }],
+        [remarkMath, { singleDollarTextMath: false }],
+      ],
       rehypePlugins: [rehypeKatex, [rehypeExternalLinks, { target: "_blank", rel: ["external", "nofollow", "noopener"] }]],
     }),
   },

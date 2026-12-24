@@ -1,0 +1,14 @@
+---
+import { faCalendar } from "@fortawesome/free-solid-svg-icons";
+import Archive from "../../../components/Archive.astro";
+import { getPosts, groupPosts, yearOf } from "../../../lib/content";
+
+export async function getStaticPaths() {
+  const years = groupPosts(await getPosts(), ({ data }) => [yearOf(data.date)]);
+  return years.map(({ name, slug, posts }) => ({ params: { year: slug }, props: { name, posts } }));
+}
+
+const { name, posts } = Astro.props;
+---
+
+<Archive name={name} icon={faCalendar} lead="an archive of posts from this year" description={`All ${posts.length} posts by Tran Khanh Thanh from ${name}.`} posts={posts} />

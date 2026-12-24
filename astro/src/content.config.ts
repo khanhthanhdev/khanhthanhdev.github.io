@@ -8,18 +8,22 @@ const list = z.union([z.string().transform((value) => value.split(/\s+/)), z.arr
 const fromFolder = (base: string, pattern: string | string[] = "*.md") =>
   glob({ base, pattern, generateId: ({ entry }) => entry.replace(/\.md$/, "") });
 
+const article = z.object({
+  title: z.string(),
+  description: z.string(),
+  date: z.coerce.date(),
+  published: z.boolean().default(true),
+  tags: list,
+  math: z.boolean().default(false),
+  css: z.array(z.string()).default([]),
+  js: z.array(z.string()).default([]),
+  toc: z.object({ beginning: z.boolean().default(false), sidebar: z.union([z.string(), z.boolean()]).default(false) }).optional(),
+});
+
 const posts = defineCollection({
   loader: fromFolder("../_posts"),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    published: z.boolean().default(true),
-    tags: list,
+  schema: article.extend({
     categories: list,
-    math: z.boolean().default(false),
-    css: z.array(z.string()).default([]),
-    js: z.array(z.string()).default([]),
     series: z.string().optional(),
     series_title: z.string().optional(),
     series_description: z.string().optional(),
@@ -29,13 +33,8 @@ const posts = defineCollection({
 
 const projects = defineCollection({
   loader: fromFolder("../_projects", ["*.md", "!infi_details.md"]),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    published: z.boolean().default(true),
+  schema: article.extend({
     importance: z.number().optional(),
-    tags: list,
     img: z.string().optional(),
     github: z.url().optional(),
     website: z.url().optional(),

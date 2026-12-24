@@ -1,9 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { entries } from "bibtex-parse";
 import { getCollection, type CollectionEntry } from "astro:content";
-import { isMigrated, live } from "./site";
+import { postPath, yearOf } from "./posts.mjs";
+import { live } from "./site";
+
+export { yearOf };
 
 export type Post = CollectionEntry<"posts">;
+
+/** Front matter that posts and projects share. */
+export type ArticleData = (Post | CollectionEntry<"projects">)["data"];
 
 /** Published posts, newest first; posts from one day keep Jekyll's reverse file-name order. */
 export async function getPosts(): Promise<Post[]> {
@@ -11,16 +17,37 @@ export async function getPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || (a.id < b.id ? 1 : -1));
 }
 
+export const longDate = (date: Date) => date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "Asia/Ho_Chi_Minh" });
+
+/** Reading time at 180 words per minute, with each formula counted as one word. */
+export function readMinutes({ body = "" }: Post): number {
+  const text = body.replace(/\{%.*?%\}|<[^>]+>/g, " ").replace(/\$\$[\s\S]*?\$\$/g, "formula");
+  return Math.floor(text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length / 180) + 1;
+}
+
+const slugify = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export const archivePath = (type: "year" | "tag" | "category", name: string) => `/blog/${type === "year" ? "" : `${type}/`}${slugify(name)}/`;
+
+/** Posts under each name that `namesOf` returns, in the order of `posts`. */
+export function groupPosts(posts: Post[], namesOf: (post: Post) => string[]) {
+  const names = [...new Set(posts.flatMap(namesOf))];
+  return names.map((name) => ({ name, slug: slugify(name), posts: posts.filter((post) => namesOf(post).includes(name)) }));
+}
+
 export const getProjects = () => getCollection("projects", ({ data }) => data.published);
 
-export const yearOf = (date: Date) => date.toLocaleDateString("en-US", { year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+export const postUrl = (post: Post): string => postPath(post.id, post.data.date);
 
-export const postSlug = (post: Post) => post.id.replace(/^\d{4}-\d{2}-\d{2}-/, "");
+export const getPolicies = async () => (await getCollection("policies")).sort((a, b) => a.data.order - b.data.order);
 
-export function postUrl(post: Post): string {
-  const path = `/blog/${yearOf(post.data.date)}/${postSlug(post)}/`;
-  return isMigrated(post.id) ? path : live(path);
-}
+export const projectUrl = (id: string) => live(`/projects/${id}/`);
+
+export const policyUrl = (id: string) => live(`/works/robot-policy/${id}/`);
 
 export interface Publication {
   key: string;

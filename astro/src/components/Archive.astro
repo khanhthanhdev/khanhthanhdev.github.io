@@ -1,0 +1,38 @@
+---
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import Base from "../layouts/Base.astro";
+import { postUrl, type Post } from "../lib/content";
+import Icon from "./Icon.astro";
+
+interface Props {
+  name: string;
+  icon: IconDefinition;
+  lead: string;
+  description: string;
+  posts: Post[];
+}
+
+const { name, icon, lead, description, posts } = Astro.props;
+const shortDate = (date: Date) => date.toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
+---
+
+<Base title={name} description={description}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title"><Icon icon={icon} /> {name}</h1>
+      <p class="post-description">{lead}</p>
+    </header>
+    <article class="archive">
+      <ul class="archive-list">
+        {
+          posts.map((post) => (
+            <li>
+              <time datetime={post.data.date.toISOString()}>{shortDate(post.data.date)}</time>
+              <a href={postUrl(post)}>{post.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </article>
+  </div>
+</Base>

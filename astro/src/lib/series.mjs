@@ -1,0 +1,55 @@
+/** Every planned part of each series, in order. The navigation lists parts without a published post as "soon". */
+export const SERIES = {
+  tf: {
+    id: "attention-is-all-you-need",
+    name: "Attention is all you need",
+    parts: [
+      "Self-attention from scratch",
+      "Multi-head attention and positions",
+      "One encoder block",
+      "The decoder, masking and training",
+      "Inference and the KV cache",
+    ],
+  },
+  cl: {
+    id: "clustering-from-scratch",
+    name: "Clustering from scratch",
+    parts: ["k-means", "Hierarchical clustering", "DBSCAN and density", "Gaussian mixtures and EM"],
+  },
+  cv: {
+    id: "deep-learning-for-computer-vision",
+    name: "Deep learning for computer vision",
+    parts: [
+      "Image classification and nearest neighbours",
+      "Linear classifiers and loss functions",
+      "Optimisation",
+      "Backpropagation and neural networks",
+      "Convolutional networks",
+      "Visualising and understanding",
+      "CNN architectures",
+      "Detection and segmentation",
+      "Vision transformers",
+    ],
+  },
+  mr: {
+    id: "mobile-robots-from-scratch",
+    name: "Mobile robots from scratch",
+    parts: [
+      "What a mobile robot is",
+      "Wheels and kinematics",
+      "What a sensor is",
+      "Encoders and odometry",
+      "Motors and PID control",
+      "The microcontroller: ESP32",
+      "The onboard computer: Raspberry Pi and Jetson",
+      "Lidar: how it measures",
+      "Lidar: processing a scan",
+      "ROS 2",
+      "Depth cameras",
+      "Sensor fusion with Kalman filters",
+      "Localisation with particle filters",
+      "SLAM",
+      "Path planning and navigation",
+    ],
+  },
+};

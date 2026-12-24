@@ -4,8 +4,8 @@ import { getEntry, render } from "astro:content";
 import portrait from "../../../assets/img/avt.webp";
 import Publications from "../components/Publications.astro";
 import Base from "../layouts/Base.astro";
-import { getProjects, getPublications, yearOf } from "../lib/content";
-import { AUTHOR, live } from "../lib/site";
+import { getProjects, getPublications, projectUrl, yearOf } from "../lib/content";
+import { AUTHOR } from "../lib/site";
 
 const about = (await getEntry("pages", "about"))!;
 const { Content } = await render(about);
@@ -40,7 +40,7 @@ const latest = (await getProjects()).sort((a, b) => b.data.date.getTime() - a.da
               <div>
                 <dt>{yearOf(data.date)}</dt>
                 <dd>
-                  <a href={live(`/projects/${id}/`)}>{data.title}</a>
+                  <a href={projectUrl(id)}>{data.title}</a>
                   <small>{data.description}</small>
                 </dd>
               </div>

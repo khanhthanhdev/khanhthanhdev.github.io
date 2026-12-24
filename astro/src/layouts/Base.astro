@@ -2,36 +2,23 @@
 import "@fontsource-variable/roboto";
 import "../styles/global.scss";
 import latinFont from "@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2?url";
-import { faGithub, faGoogleScholar, faLinkedin, faXTwitter } from "@fortawesome/free-brands-svg-icons";
-import { faEnvelope } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUp, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
 import Icon from "../components/Icon.astro";
-import { AUTHOR, live, SITE_URL, SOCIALS } from "../lib/site";
+import Search from "../components/Search.astro";
+import { AUTHOR, NAV, SITE_URL, SOCIAL_LINKS } from "../lib/site";
 
 interface Props {
   title?: string;
   description: string;
   keywords?: string;
-  article?: boolean;
+  /** Publication date; its presence marks the page as an article. */
+  published?: Date;
 }
 
-const { title, description, keywords, article = false } = Astro.props;
+const { title, description, keywords, published } = Astro.props;
 const isHome = Astro.url.pathname === "/";
 const url = new URL(Astro.url.pathname, SITE_URL).href;
-const { email, ...profiles } = SOCIALS;
-
-const nav = [
-  { label: "about", href: "/", current: isHome },
-  { label: "works", href: "/works/", current: Astro.url.pathname.startsWith("/works/") },
-  { label: "paper-read", href: live("/paper-read/"), current: false },
-  { label: "cv", href: live("/cv/"), current: false },
-];
-
-const socialLinks = [
-  { label: "GitHub", href: profiles.github, icon: faGithub },
-  { label: "Google Scholar", href: profiles.scholar, icon: faGoogleScholar },
-  { label: "LinkedIn", href: profiles.linkedin, icon: faLinkedin },
-  { label: "X", href: profiles.x, icon: faXTwitter },
-];
+const isCurrent = (href: string) => (href === "/" ? isHome : Astro.url.pathname.startsWith(href));
 
 const university = { "@type": "CollegeOrUniversity", name: "VinUniversity", url: "https://vinuni.edu.vn/" };
 const structuredData = {
@@ -46,9 +33,9 @@ const structuredData = {
       image: AUTHOR.image,
       jobTitle: "Electrical and Computer Engineering Student",
       affiliation: university,
-      sameAs: Object.values(profiles),
+      sameAs: SOCIAL_LINKS.map(({ href }) => href).filter((href) => href.startsWith("https:")),
     },
-    { "@type": article ? "BlogPosting" : "WebSite", headline: title ?? AUTHOR.name, description, url, author: { "@id": `${SITE_URL}/#person` } },
+    { "@type": published ? "BlogPosting" : "WebSite", headline: title ?? AUTHOR.name, description, url, datePublished: published?.toISOString(), image: published && AUTHOR.image, author: { "@id": `${SITE_URL}/#person` } },
   ],
 };
 ---
@@ -61,10 +48,12 @@ const structuredData = {
     <title>{title ? `${title} | ${AUTHOR.name}` : `${AUTHOR.name} | ${AUTHOR.nativeName}`}</title>
     <meta name="author" content={AUTHOR.name} />
     <meta name="description" content={description} />
+    <meta name="google-site-verification" content="18haL3XuevigPYIw7bV8Wb2PV-vpmGZfnmiNFgq1mRs" />
+    <meta name="msvalidate.01" content="9BD01676291D450B44FD7AE11296134B" />
     {keywords && <meta name="keywords" content={keywords} />}
     <link rel="canonical" href={url} />
     <meta property="og:site_name" content={AUTHOR.name} />
-    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:type" content={published ? "article" : "website"} />
     <meta property="og:title" content={title ?? AUTHOR.name} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
@@ -75,6 +64,16 @@ const structuredData = {
     <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
     <slot name="head" />
+    <script is:inline define:vars={{ host: new URL(SITE_URL).host }}>
+      // Previews must not count as visits.
+      if (location.host === host) {
+        const counter = document.createElement("script");
+        counter.src = "https://gc.zgo.at/count.js";
+        counter.async = true;
+        counter.dataset.goatcounter = "https://khanhthanhdev.goatcounter.com/count";
+        document.head.append(counter);
+      }
+    </script>
   </head>
   <body class="fixed-top-nav">
     <header>
@@ -83,11 +82,8 @@ const structuredData = {
           {
             isHome ? (
               <div class="navbar-brand social">
-                <a href={`mailto:${email}`} aria-label="Email">
-                  <Icon icon={faEnvelope} />
-                </a>
-                {socialLinks.map(({ label, href, icon }) => (
-                  <a href={href} aria-label={label} target="_blank" rel="external nofollow noopener">
+                {SOCIAL_LINKS.map(({ label, href, icon }) => (
+                  <a href={href} aria-label={label} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="external nofollow noopener">
                     <Icon icon={icon} />
                   </a>
                 ))}
@@ -105,17 +101,23 @@ const structuredData = {
           </button>
           <ul id="nav-links" class="navbar-nav">
             {
-              nav.map(({ label, href, current }) => (
-                <li class:list={["nav-item", { active: current }]}>
-                  <a class="nav-link" href={href} aria-current={current ? "page" : undefined}>
+              NAV.map(({ label, href }) => (
+                <li class:list={["nav-item", { active: isCurrent(href) }]}>
+                  <a class="nav-link" href={href} aria-current={isCurrent(href) ? "page" : undefined}>
                     {label}
                   </a>
                 </li>
               ))
             }
+            <li class="nav-item">
+              <button id="search-toggle" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+                <span class="nav-link"><span class="search-shortcut">ctrl</span> k <Icon icon={faMagnifyingGlass} /></span>
+              </button>
+            </li>
           </ul>
         </div>
       </nav>
+      <div class="reading-progress" aria-hidden="true"></div>
     </header>
 
     <main class="container mt-5"><slot /></main>
@@ -124,12 +126,26 @@ const structuredData = {
       <div class="container">&copy; Copyright {new Date().getFullYear()} {AUTHOR.name}</div>
     </footer>
 
+    <Search />
+    <a class="back-to-top" href="#" aria-label="Back to top" hidden><Icon icon={faArrowUp} /></a>
+
     <script>
       const toggler = document.querySelector(".navbar-toggler")!;
       toggler.addEventListener("click", () => {
         const collapsed = toggler.classList.toggle("collapsed");
         toggler.setAttribute("aria-expanded", String(!collapsed));
       });
+
+      const progress = document.querySelector<HTMLElement>(".reading-progress")!;
+      const backToTop = document.querySelector<HTMLElement>(".back-to-top")!;
+      const showPosition = () => {
+        const distance = document.documentElement.scrollHeight - innerHeight;
+        progress.style.transform = `scaleX(${distance > 0 ? Math.min(scrollY / distance, 1) : 0})`;
+        backToTop.hidden = scrollY < innerHeight;
+      };
+      addEventListener("scroll", showPosition, { passive: true });
+      addEventListener("resize", showPosition);
+      showPosition();
     </script>
   </body>
 </html>

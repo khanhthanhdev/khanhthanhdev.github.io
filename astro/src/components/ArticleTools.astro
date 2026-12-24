@@ -1,0 +1,45 @@
+---
+// A copy button on code blocks and a full-size view of figures, for pages with long-form content.
+---
+
+<dialog class="zoom" aria-label="Image at full size"><img alt="" /></dialog>
+
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>("article pre:not(.mermaid)")) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-display-wrapper";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = "Copy";
+    button.addEventListener("click", async () => {
+      const copied = await navigator.clipboard.writeText(block.innerText.trimEnd()).then(
+        () => true,
+        () => false
+      );
+      button.textContent = copied ? "Copied" : "Copy failed";
+      setTimeout(() => (button.textContent = "Copy"), 3000);
+    });
+    block.replaceWith(wrapper);
+    wrapper.append(block, button);
+  }
+
+  const dialog = document.querySelector<HTMLDialogElement>(".zoom")!;
+  const enlarged = dialog.querySelector("img")!;
+  for (const image of document.querySelectorAll<HTMLImageElement>("article figure > p > img")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "zoom-button";
+    button.setAttribute("aria-label", `Enlarge image: ${image.alt}`);
+    image.replaceWith(button);
+    button.append(image);
+    button.addEventListener("click", () => {
+      enlarged.srcset = image.srcset;
+      enlarged.sizes = "100vw";
+      enlarged.src = image.src;
+      enlarged.alt = image.alt;
+      dialog.showModal();
+    });
+  }
+  dialog.addEventListener("click", () => dialog.close());
+</script>

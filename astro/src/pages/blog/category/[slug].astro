@@ -1,0 +1,14 @@
+---
+import { faTag } from "@fortawesome/free-solid-svg-icons";
+import Archive from "../../../components/Archive.astro";
+import { getPosts, groupPosts } from "../../../lib/content";
+
+export async function getStaticPaths() {
+  const groups = groupPosts(await getPosts(), ({ data }) => data.categories);
+  return groups.map(({ name, slug, posts }) => ({ params: { slug }, props: { name, posts } }));
+}
+
+const { name, posts } = Astro.props;
+---
+
+<Archive name={name} icon={faTag} lead="an archive of posts in this category" description={`Posts by Tran Khanh Thanh in the category ${name}.`} posts={posts} />

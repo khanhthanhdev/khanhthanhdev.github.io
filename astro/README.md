@@ -1,14 +1,14 @@
-# Astro prototype
+# Astro site
 
-Rebuilds the homepage, `/works/` and one interactive post in [Astro](https://astro.build), to compare with the Jekyll site. It is not deployed.
+The [Astro](https://astro.build) version of the site, built next to the Jekyll one until it replaces it. It is not deployed.
 
 ```bash
 npm ci
 npm run dev               # live preview
 npm run build             # writes dist/
-ALL_POSTS=1 npm run build # renders every post, to time a full blog build
+npm run build -- --force  # needed after editing src/lib/jekyll.mjs, because rendered Markdown is cached
 ```
 
-Posts, projects, policies, publications, images and theme styles are read from the Jekyll folders one level up, so nothing is duplicated. Links to pages that are not rebuilt open the live site.
+Posts, projects, policies, publications, images and theme styles are read from the Jekyll folders one level up, so nothing is duplicated.
 
-Every post uses Liquid tags. The prototype only handles `relative_url` inside HTML; `include`, `post_url` and `raw` tags still need converting, so an `ALL_POSTS=1` build is for timing, not for publishing.
+`src/lib/jekyll.mjs` converts the Liquid and kramdown syntax in that content: `post_url`, `relative_url`, the `figure` and series includes, `raw`, `{: .class }` above a block, `{#id}` on headings and `markdown="1"`. Any other Liquid stops the build, and so does a `post_url` to a post that is not published. Series titles live in `src/lib/series.mjs`; until the Jekyll site is gone, change them in `_includes/*-series.liquid` too.
