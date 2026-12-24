@@ -147,9 +147,9 @@
     },
     {
       "name": "PRISM: A Multi-Dimensional Benchmark for Evaluating LLM Peer Reviewers",
-      "summary": "A research benchmark for evaluating AI-generated peer reviews across quality metrics, conference datasets, and human-reviewer comparisons.",
+      "summary": "A research benchmark for evaluating AI-generated peer reviews across quality metrics, conference datasets, and human-reviewer comparisons. Accepted at ICLR 2027.",
       "highlights": [
-        "Developed a multi-dimensional benchmark to evaluate AI-generated peer reviews across 6 quality metrics, comparing 5 LLM baselines against human reviewers over 5 conference datasets.",
+        "Developed a multi-dimensional benchmark to evaluate AI-generated peer reviews across four dimensions, comparing 5 LLM reviewer systems against human reviewers on 600 papers from ICLR 2026, ICML 2025, and NeurIPS 2025.",
         "Designed an evidence-grounded evaluation pipeline for novelty assessment, flaw identification, issue prioritization, and constructiveness using retrieval-based verification and statistical validation.",
         "Performed Pearson correlation, Wilcoxon signed-rank, and Holm-Bonferroni analyses to show metric independence, quantify model-human gaps, and identify strengths of leading review-generation systems."
       ],

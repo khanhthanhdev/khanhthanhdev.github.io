@@ -2,7 +2,7 @@
 layout: page
 title: works
 permalink: /works/
-description: Research pre-prints, benchmarks, and engineering projects in AI agents, robotics, and full-stack systems.
+description: Research papers, benchmarks, and engineering projects in AI agents, robotics, and full-stack systems.
 nav: true
 nav_order: 2
 display_categories: [work]
@@ -29,7 +29,7 @@ display_categories: [work]
       <span class="works-section-index">01</span>
       <div>
         <h2 class="works-section-title">Research &amp; Publications</h2>
-        <p class="works-section-lead">Pre-prints and benchmarks on AI agents, LLM evaluation, and robotics systems.</p>
+        <p class="works-section-lead">Papers and benchmarks on AI agents, LLM evaluation, and robotics systems.</p>
       </div>
     </header>
 
