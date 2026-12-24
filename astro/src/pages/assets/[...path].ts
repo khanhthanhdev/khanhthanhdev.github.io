@@ -30,7 +30,7 @@ export async function getStaticPaths() {
 export const GET: APIRoute = async ({ params }) => {
   const file = `../assets/${params.path}`;
   const loader = extname(file).slice(1);
-  if (loader !== "css" && loader !== "js") return new Response(new Uint8Array(await readFile(file)));
+  if ((loader !== "css" && loader !== "js") || file.includes(".min.")) return new Response(new Uint8Array(await readFile(file)));
   const { code } = await transform(await readFile(file, "utf8"), { loader, minify: true });
   return new Response(code);
 };

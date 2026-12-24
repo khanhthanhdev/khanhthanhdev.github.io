@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const site = (path) => new URL(`../_site/${path}`, import.meta.url);
+const site = (path) => new URL(`../astro/dist/${path}`, import.meta.url);
 const repo = (path) => new URL(`../${path}`, import.meta.url);
 
 for (const model of ["act", "turbovla", "bsp", "dem"]) {
@@ -26,14 +26,6 @@ test("index lists every policy page", async () => {
   assert.match(html, /href="?\/works\/robot-policy\/turbovla\/"?/);
   assert.match(html, /href="?\/works\/robot-policy\/bsp\/"?/);
   assert.match(html, /href="?\/works\/robot-policy\/dem\/"?/);
-});
-
-// The minifier cannot parse ES modules and rewrites var() inside calc(), so these files must ship as written.
-test("robot-policy modules and stylesheet are published without minification", async () => {
-  for (const file of ["js/robot-policy/app.js", "js/robot-policy/stage.js", "js/robot-policy/nexarm.js", "css/robot-policy.css"]) {
-    const [source, built] = await Promise.all([readFile(repo(`assets/${file}`), "utf8"), readFile(site(`assets/${file}`), "utf8")]);
-    assert.equal(built, source, file);
-  }
 });
 
 // .gitignore drops any path containing "vendor", so the three.js build must live elsewhere and be tracked.

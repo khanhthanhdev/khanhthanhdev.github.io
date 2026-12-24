@@ -169,9 +169,9 @@ test("learning-rate schedule peaks at the warmup step", () => {
   close(t[2], 0.9);
 });
 
-/* ---------------------------------------------------------------- rendered posts (needs a site build in _site) */
+/* ---------------------------------------------------------------- rendered posts (needs a site build in astro/dist) */
 
-const site = (path) => new URL(`../_site/${path}`, import.meta.url);
+const site = (path) => new URL(`../astro/dist/${path}`, import.meta.url);
 
 for (const [part, slug, scene, count] of [
   [1, "attention-1-self-attention", "part1", 10],

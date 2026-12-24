@@ -1,5 +1,7 @@
 # Copilot Coding Agent Instructions
 
+> The live site is now built with Astro from `astro/`; see `AGENTS.md` for its commands. The Jekyll build described below is no longer deployed.
+
 ## Repository Overview
 
 **al-folio** is a simple, clean, and responsive [Jekyll](https://jekyllrb.com/) theme for academics and researchers. It enables users to create professional portfolio and blog websites with minimal configuration. The repository serves both as a template and as a reference implementation.
