@@ -10,7 +10,7 @@ export type Post = CollectionEntry<"posts">;
 /** Front matter that posts and projects share. */
 export type ArticleData = (Post | CollectionEntry<"projects">)["data"];
 
-/** Published posts, newest first; posts from one day keep Jekyll's reverse file-name order. */
+/** Published posts, newest first; posts from one day are in reverse file-name order. */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection("posts", ({ data }) => data.published);
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || (a.id < b.id ? 1 : -1));
@@ -61,7 +61,7 @@ export interface Publication {
 
 const LINK_FIELDS = { html: "HTML", pdf: "PDF", code: "Code" };
 
-/** Reads the bibliography Jekyll Scholar uses, newest first. */
+/** Reads the bibliography, newest first. */
 export async function getPublications(): Promise<Publication[]> {
   const source = await readFile("../_bibliography/papers.bib", "utf8");
   return entries(source)

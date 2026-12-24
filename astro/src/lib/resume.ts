@@ -86,10 +86,4 @@ export async function getResume() {
   };
 }
 
-export async function cvPage() {
-  const page = parseFrontmatter(await readFile("../_pages/cv.md", "utf8")).frontmatter as { description: string; cv_pdf: string; cv_format: string };
-  // Jekyll could also render _data/cv.yml. Fail rather than publish the other file's content.
-  if (page.cv_format !== "jsonresume")
-    throw new Error("_pages/cv.md: the CV page renders assets/json/resume.json only, so cv_format must be jsonresume");
-  return page;
-}
+export const cvPage = async () => parseFrontmatter(await readFile("../_pages/cv.md", "utf8")).frontmatter as { description: string; cv_pdf: string };
