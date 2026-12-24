@@ -1,15 +1,10 @@
 ---
-import { faArrowRight, faCode, faGlobe, faGraduationCap, faPenNib, faRobot } from "@fortawesome/free-solid-svg-icons";
-import { faGithub } from "@fortawesome/free-brands-svg-icons";
 import { Image } from "astro:assets";
-import Icon from "../../components/Icon.astro";
 import Publications from "../../components/Publications.astro";
-import SectionHeading from "../../components/SectionHeading.astro";
 import Base from "../../layouts/Base.astro";
 import { getPolicies, getPosts, getProjects, getPublications, policyUrl, postUrl, projectUrl, yearOf } from "../../lib/content";
 
 const publications = await getPublications();
-const years = [...new Set(publications.map(({ year }) => year))];
 
 // Projects without an importance come last, oldest first.
 const projects = (await getProjects()).sort((a, b) => (a.data.importance ?? Infinity) - (b.data.importance ?? Infinity) || a.data.date.getTime() - b.data.date.getTime());
@@ -34,141 +29,114 @@ const description = "Research pre-prints, benchmarks, and engineering projects i
 ---
 
 <Base title="works" description={description}>
-  <div class="post">
+  <div class="post works">
     <header class="post-header">
       <h1 class="post-title">works</h1>
       <p class="post-description">{description}</p>
     </header>
 
     <nav class="works-nav" aria-label="Works sections">
-      <a href="#research"><Icon icon={faGraduationCap} /> Research</a>
-      <a href="#projects"><Icon icon={faCode} /> Projects <span class="works-nav-count">{projects.length}</span></a>
-      <a href="#policies"><Icon icon={faRobot} /> Policies <span class="works-nav-count">{policies.length}</span></a>
-      <a href="#writing"><Icon icon={faPenNib} /> Writing <span class="works-nav-count">{series.length + articles.length}</span></a>
+      <a href="#research">research</a>
+      <a href="#projects">projects</a>
+      <a href="#policies">robot policies</a>
+      <a href="#writing">writing</a>
     </nav>
 
     <section id="research" class="works-section">
-      <SectionHeading index="01" title="Research & Publications" lead="Pre-prints and benchmarks on AI agents, LLM evaluation, and robotics systems." />
+      <h2>research</h2>
+      <p class="works-lead">Pre-prints and benchmarks on AI agents, LLM evaluation, and robotics systems.</p>
       <div class="publications">
-        {
-          years.map((year) => (
-            <Fragment>
-              <h2 class="bibliography">{year}</h2>
-              <Publications publications={publications.filter((publication) => publication.year === year)} />
-            </Fragment>
-          ))
-        }
+        <Publications publications={publications} />
       </div>
     </section>
 
     <section id="projects" class="works-section">
-      <SectionHeading index="02" title="Projects & Systems" lead="Platforms, agentic workbenches, and robotics systems built for real use." />
-      <div class="works-grid">
+      <h2>projects</h2>
+      <p class="works-lead">Platforms, agentic workbenches, and robotics systems built for real use.</p>
+      <ul class="works-list">
         {
           projects.map(async ({ id, data }) => {
             const url = projectUrl(id);
             return (
-              <article class="work-card">
-                <a class="work-card-media" href={url} tabindex="-1" aria-hidden="true">
-                  {data.img ? (
-                    <Image src={await imageOf(data.img)} alt="" widths={[480, 800, 1400]} sizes="(min-width: 768px) 440px, 100vw" />
-                  ) : (
-                    <span class="work-card-placeholder">{data.title[0]}</span>
-                  )}
-                </a>
-                <div class="work-card-body">
-                  <h3 class="work-card-title">
+              <li class="works-entry">
+                <span class="works-meta">{yearOf(data.date)}</span>
+                <div>
+                  <h3>
                     <a href={url}>{data.title}</a>
                   </h3>
-                  <span class="work-card-year">{yearOf(data.date)}</span>
-                  <p class="work-card-desc">{data.description}</p>
-                  <ul class="work-card-tags">
-                    {data.tags.slice(0, 4).map((tag) => (
-                      <li>{tag}</li>
-                    ))}
-                  </ul>
-                  <div class="work-card-links">
-                    <a href={url}>
-                      Read more <Icon icon={faArrowRight} />
-                    </a>
+                  <p>{data.description}</p>
+                  <div class="works-details">
+                    <span>{data.tags.slice(0, 4).join(", ")}</span>
                     {data.github && (
                       <a href={data.github} target="_blank" rel="noopener">
-                        <Icon icon={faGithub} /> Code
+                        code
                       </a>
                     )}
                     {data.website && (
                       <a href={data.website} target="_blank" rel="noopener">
-                        <Icon icon={faGlobe} /> Live
+                        live site
                       </a>
                     )}
                   </div>
                 </div>
-              </article>
+                {data.img && (
+                  <a class="works-thumb" href={url} tabindex="-1" aria-hidden="true">
+                    <Image src={await imageOf(data.img)} alt="" widths={[360, 720]} sizes="(min-width: 576px) 180px, 100vw" />
+                  </a>
+                )}
+              </li>
             );
           })
         }
-      </div>
+      </ul>
     </section>
 
     <section id="policies" class="works-section">
-      <SectionHeading index="03" title="Robot Policy Explorer" lead="Step-by-step walkthroughs of the policies we train for the 6-DOF NexArm, each next to a 3D model of the arm." />
-      <a class="works-feature" href={"/works/robot-policy/"}>
-        <span class="works-feature-icon"><Icon icon={faRobot} /></span>
-        <span class="works-feature-text">
-          <strong>Open the explorer</strong>
-          <span>Compare all {policies.length} policies: what each one sees, how it tokenizes, and how many actions it runs before looking again.</span>
-        </span>
-        <Icon icon={faArrowRight} class="works-feature-arrow" />
-      </a>
-      <div class="works-grid works-grid-compact">
+      <h2>robot policies</h2>
+      <p class="works-lead">
+        Step-by-step walkthroughs of the policies we train for the 6-DOF NexArm, each next to a 3D model of the arm.{" "}
+        <a href="/works/robot-policy/">Compare all {policies.length} in the explorer</a>.
+      </p>
+      <ul class="works-list">
         {
-          policies.map(({ id, data }) => {
-            const url = policyUrl(id);
-            return (
-              <article class="work-card">
-                <div class="work-card-body">
-                  <span class="series-card-meta">{data.model_name}</span>
-                  <h3 class="work-card-title">
-                    <a href={url}>{data.full_name}</a>
-                  </h3>
-                  <p class="work-card-desc">{data.description}</p>
-                  <ul class="work-card-tags">
-                    {data.facts.slice(0, 2).map(({ value, label }) => (
-                      <li>
-                        {value} {label}
-                      </li>
-                    ))}
-                  </ul>
-                  <div class="work-card-links">
-                    <a href={url}>
-                      Walk through it <Icon icon={faArrowRight} />
-                    </a>
-                  </div>
+          policies.map(({ id, data }) => (
+            <li class="works-entry">
+              <span class="works-meta">{data.model_name}</span>
+              <div>
+                <h3>
+                  <a href={policyUrl(id)}>{data.full_name}</a>
+                </h3>
+                <p>{data.description}</p>
+                <div class="works-details">
+                  <span>
+                    {data.facts
+                      .slice(0, 2)
+                      .map(({ value, label }) => `${value} ${label}`)
+                      .join(", ")}
+                  </span>
                 </div>
-              </article>
-            );
-          })
+              </div>
+            </li>
+          ))
         }
-      </div>
+      </ul>
     </section>
 
     <section id="writing" class="works-section">
-      <SectionHeading index="04" title="Writing & Explainers" lead="Interactive explainers and technical notes on how AI systems work under the hood." />
-      <h3 class="works-subheading">Series</h3>
-      <div class="works-grid">
+      <h2>writing</h2>
+      <p class="works-lead">Interactive explainers and technical notes on how AI systems work under the hood.</p>
+      <ul class="works-list">
         {
           series.map(({ parts, name, description, year }) => (
-            <article class="work-card series-card">
-              <div class="work-card-body">
-                <span class="series-card-meta">
-                  {parts.length}-part series &middot; {year}
-                </span>
-                <h3 class="work-card-title">
+            <li class="works-entry">
+              <span class="works-meta">{year}</span>
+              <div>
+                <h3>
                   <a href={postUrl(parts[0])}>{name}</a>
                 </h3>
-                <p class="work-card-desc">{description}</p>
-                <details class="series-card-parts">
-                  <summary>Show all {parts.length} parts</summary>
+                <p>{description}</p>
+                <details class="works-details">
+                  <summary>{parts.length}-part series</summary>
                   <ol>
                     {parts.map((part) => (
                       <li>
@@ -179,25 +147,19 @@ const description = "Research pre-prints, benchmarks, and engineering projects i
                     ))}
                   </ol>
                 </details>
-                <div class="work-card-links">
-                  <a href={postUrl(parts[0])}>
-                    Start reading <Icon icon={faArrowRight} />
-                  </a>
-                </div>
               </div>
-            </article>
+            </li>
           ))
         }
-      </div>
-      <h3 class="works-subheading">Articles</h3>
-      <ul class="writing-list">
         {
           articles.map((post) => (
-            <li class="writing-item">
-              <span class="writing-year">{yearOf(post.data.date)}</span>
+            <li class="works-entry">
+              <span class="works-meta">{yearOf(post.data.date)}</span>
               <div>
-                <a href={postUrl(post)}>{post.data.title}</a>
-                <p class="writing-desc">{post.data.description}</p>
+                <h3>
+                  <a href={postUrl(post)}>{post.data.title}</a>
+                </h3>
+                <p>{post.data.description}</p>
               </div>
             </li>
           ))
