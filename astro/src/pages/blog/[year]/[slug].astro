@@ -1,0 +1,126 @@
+---
+import katexStyles from "katex/dist/katex.min.css?url";
+import { faAngleDown, faCalendar, faHashtag, faList, faTag } from "@fortawesome/free-solid-svg-icons";
+import { render } from "astro:content";
+import Icon from "../../../components/Icon.astro";
+import Base from "../../../layouts/Base.astro";
+import { getPosts, postSlug, postUrl, yearOf, type Post } from "../../../lib/content";
+import { isMigrated, live } from "../../../lib/site";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts
+    .filter(({ id }) => isMigrated(id))
+    .map((post) => ({
+      params: { year: yearOf(post.data.date), slug: postSlug(post) },
+      props: { post, next: posts.filter(({ id }) => id !== post.id).slice(0, 5) },
+    }));
+}
+
+interface Props {
+  post: Post;
+  next: Post[];
+}
+
+const { post, next } = Astro.props;
+const { title, description, date, tags, categories, math, css, js } = post.data;
+const { Content, headings } = await render(post);
+const created = date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "Asia/Ho_Chi_Minh" });
+
+const sections: { slug: string; text: string; children: { slug: string; text: string }[] }[] = [];
+for (const { depth, slug, text } of headings) {
+  if (depth === 2) sections.push({ slug, text, children: [] });
+  else if (depth === 3) sections.at(-1)?.children.push({ slug, text });
+}
+---
+
+<Base title={title} description={description} article>
+  <Fragment slot="head">
+    {math && <link rel="stylesheet" href={katexStyles} />}
+    {css.map((href) => <link rel="stylesheet" href={href} />)}
+    {js.map((src) => <script is:inline defer src={src} />)}
+  </Fragment>
+
+  <div class="toc-sidebar-container">
+    <div>
+      <aside id="toc-sidebar" class="toc-sidebar">
+        <div class="toc-sidebar-header">
+          <span class="toc-title">Table of Contents</span>
+          <button id="close-sidebar-btn" class="toc-close-btn" aria-label="Toggle table of contents" aria-expanded="true"><Icon icon={faAngleDown} /></button>
+        </div>
+        <nav class="toc-nav" aria-label="Table of contents">
+          <ul>
+            {
+              sections.map(({ slug, text, children }) => (
+                <li>
+                  <a class="nav-link" href={`#${slug}`}>
+                    {text}
+                  </a>
+                  {children.length > 0 && (
+                    <ul>
+                      {children.map((child) => (
+                        <li>
+                          <a class="nav-link" href={`#${child.slug}`}>
+                            {child.text}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </aside>
+      <button id="open-sidebar-btn" class="toc-open-btn" hidden><Icon icon={faList} /> Table of Contents</button>
+    </div>
+
+    <div class="post">
+      <header class="post-header">
+        <h1 class="post-title">{title}</h1>
+        <p class="post-meta">Created in <time datetime={date.toISOString()}>{created}</time></p>
+        <p class="post-tags">
+          <a href={live(`/blog/${yearOf(date)}/`)}><Icon icon={faCalendar} /> {yearOf(date)}</a>
+          <span>&middot;</span>
+          {tags.map((tag) => <a href={live(`/blog/tag/${tag}/`)}><Icon icon={faHashtag} /> {tag}</a>)}
+          <span>&middot;</span>
+          {categories.map((category) => <a href={live(`/blog/category/${category}/`)}><Icon icon={faTag} /> {category}</a>)}
+        </p>
+      </header>
+
+      <article id="markdown-content"><Content /></article>
+
+      <aside class="read-next">
+        <h2>Enjoy Reading This Article?</h2>
+        <p>Here are some more articles you might like to read next:</p>
+        <ul>{next.map((other) => <li><a href={postUrl(other)}>{other.data.title}</a></li>)}</ul>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const sidebar = document.getElementById("toc-sidebar")!;
+  const open = document.getElementById("open-sidebar-btn")!;
+  const toggle = document.getElementById("close-sidebar-btn")!;
+  const setHidden = (hidden: boolean) => {
+    sidebar.classList.toggle("toc-sidebar-hidden", hidden);
+    toggle.setAttribute("aria-expanded", String(!hidden));
+    open.hidden = !hidden;
+  };
+  toggle.addEventListener("click", () => setHidden(!sidebar.classList.contains("toc-sidebar-hidden")));
+  open.addEventListener("click", () => setHidden(false));
+  // Below this width the list is a sheet over the text, so it starts closed.
+  if (matchMedia("(max-width: 991px)").matches) setHidden(true);
+
+  // Mark the last heading above the top of the viewport's reading area.
+  const links = [...sidebar.querySelectorAll<HTMLAnchorElement>("a")];
+  const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))!);
+  const update = () => {
+    const current = targets.findLastIndex((target) => target.getBoundingClientRect().top <= 100);
+    links.forEach((link, index) => link.classList.toggle("active", index === current));
+  };
+  addEventListener("scroll", update, { passive: true });
+  update();
+</script>

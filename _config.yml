@@ -177,6 +177,7 @@ exclude:
   - frames/
   - "Screen Works Visual & Motion Style Guide.md"
   - droid-wiki/
+  - astro/
   - edge/
   - test/
   - wrangler.jsonc

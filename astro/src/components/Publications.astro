@@ -1,0 +1,55 @@
+---
+import type { Publication } from "../lib/content";
+import { AUTHOR } from "../lib/site";
+
+interface Props {
+  publications: Publication[];
+}
+
+const MAX_AUTHORS = 3;
+const previews = import.meta.glob<{ default: ImageMetadata }>("../../../assets/img/publication_preview/*", { eager: true });
+const previewOf = (file?: string) => file && previews[`../../../assets/img/publication_preview/${file}`]?.default;
+---
+
+<ol class="bibliography">
+  {
+    Astro.props.publications.map((publication) => {
+      const preview = previewOf(publication.preview);
+      const [shown, hidden] = [publication.authors.slice(0, MAX_AUTHORS), publication.authors.slice(MAX_AUTHORS)];
+      return (
+        <li id={publication.key} class="publication">
+          <div class="abbr">
+            {preview && <img class="preview raised" src={preview.src} width={preview.width} height={preview.height} alt="" loading="lazy" />}
+          </div>
+          <div>
+            <div class="title">{publication.title}</div>
+            <div class="author">
+              {shown.map(({ name, mark }, index) => (
+                <Fragment>
+                  {index > 0 && ", "}
+                  {name === AUTHOR.name ? <u>{name}<sup>{mark}</sup></u> : <Fragment>{name}<sup>{mark}</sup></Fragment>}
+                </Fragment>
+              ))}
+              {hidden.length > 0 && (
+                <details class="more-authors">
+                  <summary>{hidden.length} more {hidden.length === 1 ? "author" : "authors"}</summary>
+                  {hidden.map(({ name, mark }) => name + mark).join(", ")}
+                </details>
+              )}
+            </div>
+            <div class="periodical">
+              <em>{publication.venue}</em>, {publication.year}
+            </div>
+            <div class="links">
+              {publication.links.map(({ label, href }) => (
+                <a class="btn" href={href} target="_blank" rel="external nofollow noopener">
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>

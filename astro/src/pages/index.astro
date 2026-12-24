@@ -1,0 +1,53 @@
+---
+import { Image } from "astro:assets";
+import { getEntry, render } from "astro:content";
+import portrait from "../../../assets/img/avt.webp";
+import Publications from "../components/Publications.astro";
+import Base from "../layouts/Base.astro";
+import { getProjects, getPublications, yearOf } from "../lib/content";
+import { AUTHOR, live } from "../lib/site";
+
+const about = (await getEntry("pages", "about"))!;
+const { Content } = await render(about);
+const selected = (await getPublications()).filter((publication) => publication.selected);
+const latest = (await getProjects()).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
+---
+
+<Base description={about.data.description.trim()} keywords={about.data.keywords}>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">{AUTHOR.first} <strong>{AUTHOR.last}</strong></h1>
+      <p>{about.data.subtitle}</p>
+    </header>
+
+    <article>
+      <div class="profile">
+        <Image src={portrait} alt={AUTHOR.name} class="raised" widths={[270, 540, 810]} sizes="(min-width: 930px) 270px, (min-width: 576px) 30vw, 95vw" loading="eager" fetchpriority="high" />
+        <div class="more-info"><p>VinUniversity, Vietnam</p></div>
+      </div>
+      <Content />
+
+      <section class="publications home-section">
+        <h2><a href="/works/#research">selected publications</a></h2>
+        <Publications publications={selected} />
+      </section>
+
+      <section class="home-section">
+        <h2><a href="/works/#projects">latest projects</a></h2>
+        <dl class="latest-projects">
+          {
+            latest.map(({ id, data }) => (
+              <div>
+                <dt>{yearOf(data.date)}</dt>
+                <dd>
+                  <a href={live(`/projects/${id}/`)}>{data.title}</a>
+                  <small>{data.description}</small>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </article>
+  </div>
+</Base>
