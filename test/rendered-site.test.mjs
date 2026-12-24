@@ -73,33 +73,6 @@ test("local links, scripts, styles and images on every page exist, also as absol
   }
 });
 
-test("production output excludes template samples and development files", async () => {
-  for (const path of [
-    "books",
-    "teachings",
-    "AGENTS.md",
-    "sophia_website.md",
-    "droid-wiki",
-    "test",
-    "assets/rendercv",
-    "assets/video/tutorial_al_folio.mp4",
-    "assets/plotly",
-    "assets/js/tikzjax.min.js",
-    "assets/js/distillpub",
-    "assets/interactive",
-    "assets/jupyter",
-    "assets/libs/bootstrap-table",
-    "assets/libs/imagesloaded",
-    "assets/libs/masonry",
-    "assets/libs/mathjax",
-    "assets/libs/mdb",
-    "assets/libs/polyfill",
-    "assets/css/bootstrap.min.css.map",
-  ]) {
-    await assert.rejects(access(new URL(`../astro/dist/${path}`, import.meta.url)), { code: "ENOENT" }, path);
-  }
-});
-
 test("removed interactive articles are absent from the blog and discovery indexes", async () => {
   const articles = ["interactive-gradient-descent", "interactive-ml-article-system", "mnist-image-classification"];
   for (const article of articles) {

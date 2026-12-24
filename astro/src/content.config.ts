@@ -2,7 +2,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { defineCollection } from "astro:content";
 
-// Jekyll accepts lists as YAML arrays or as space-separated strings.
+// Front matter writes lists as YAML arrays or as space-separated strings.
 const list = z.union([z.string().transform((value) => value.split(/\s+/)), z.array(z.string())]).default([]);
 
 const fromFolder = (base: string, pattern: string | string[] = "*.md") =>

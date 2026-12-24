@@ -22,7 +22,7 @@ export default defineConfig({
       rehypePlugins: [rehypeKatex, [rehypeExternalLinks, { target: "_blank", rel: ["external", "nofollow", "noopener"] }]],
     }),
   },
-  // Content, images and stylesheets are shared with the Jekyll site one level up.
+  // Content, images and stylesheets live in the folders one level up.
   vite: {
     server: { fs: { allow: [".."] } },
     // _sass/_typography.scss has an invalid selector that Vite's default CSS minifier rejects.

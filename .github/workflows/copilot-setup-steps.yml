@@ -27,22 +27,15 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3.5"
-          bundler-cache: true
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "latest"
-          cache: "npm"
-
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
+          node-version-file: .nvmrc
+          check-latest: true
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
 
       - name: Install Node.js dependencies
-        run: npm ci
+        run: |
+          npm ci
+          npm ci --prefix astro
