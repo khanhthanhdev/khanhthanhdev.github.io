@@ -1,0 +1,36 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const sections: (MarkdownHeading & { children: MarkdownHeading[] })[] = [];
+for (const heading of Astro.props.headings) {
+  if (heading.depth === 2) sections.push({ ...heading, children: [] });
+  else if (heading.depth === 3) sections.at(-1)?.children.push(heading);
+}
+---
+
+<ul>
+  {
+    sections.map(({ slug, text, children }) => (
+      <li>
+        <a class="nav-link" href={`#${slug}`}>
+          {text}
+        </a>
+        {children.length > 0 && (
+          <ul>
+            {children.map((child) => (
+              <li>
+                <a class="nav-link" href={`#${child.slug}`}>
+                  {child.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ul>

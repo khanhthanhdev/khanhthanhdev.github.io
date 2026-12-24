@@ -14,33 +14,22 @@ jobs:
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v4
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+      - name: Setup Node.js ⚙️
+        uses: actions/setup-node@v4
         with:
-          ruby-version: "3.2.2"
-          bundler-cache: true
-      - name: Update _config.yml ⚙️
-        uses: fjogeleit/yaml-update-action@main
-        with:
-          commitChange: false
-          valueFile: "_config.yml"
-          changes: |
-            {
-              "giscus.repo": "${{ github.repository }}",
-              "baseurl": ""
-            }
+          node-version-file: .nvmrc
+          # Astro needs a newer 22.x than the one runners may have cached.
+          check-latest: true
+          cache: npm
+          cache-dependency-path: astro/package-lock.json
       - name: Install and Build 🔧
+        working-directory: astro
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
-          export JEKYLL_ENV=production
-          bundle exec jekyll build
-      - name: Purge unused CSS 🧹
-        run: |
-          npm install -g purgecss
-          purgecss -c purgecss.config.js
+          npm ci
+          npm run build
       - name: Link Checker 🔗
         uses: lycheeverse/lychee-action@v2.0.2
         with:
           fail: true
           # only check local links
-          args: --offline --remap '_site(/?.*)/assets/(.*) _site/assets/$2' --verbose --no-progress '_site/**/*.html'
+          args: --offline --base astro/dist --verbose --no-progress 'astro/dist/**/*.html'

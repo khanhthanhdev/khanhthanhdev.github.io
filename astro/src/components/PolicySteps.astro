@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { markdown } from "../lib/markdown";
+
+// The steps of one reading panel. assets/js/robot-policy/app.js moves the diagram and the 3D stage as they scroll past.
+interface Props {
+  name: "inference" | "training";
+  steps: CollectionEntry<"policies">["data"]["steps"];
+}
+
+const { name, steps } = Astro.props;
+---
+
+<ol class="rp-steps" data-steps={name}>
+  {
+    steps.map(async ({ id, title, body, formulas, where, detail, shapes, bounds, stage }, index) => (
+      <li data-id={id} data-bounds={bounds?.join(" ") ?? ""} data-stage={JSON.stringify(stage ?? null)}>
+        <div class="rp-step-num" aria-hidden="true">
+          {String(index + 1).padStart(2, "0")}
+        </div>
+        <h2>{title}</h2>
+        <div class="rp-step-body" set:html={await markdown(body)} />
+        {formulas && (
+          <div class="rp-formulas">
+            {formulas.map((formula) => (
+              <div class="rp-tex">{formula}</div>
+            ))}
+          </div>
+        )}
+        {where && <div class="rp-where" set:html={await markdown(where)} />}
+        {detail && (
+          <div class="rp-step-body rp-step-more">
+            <h3>In more detail</h3>
+            <Fragment set:html={await markdown(detail)} />
+          </div>
+        )}
+        {shapes && <div class="rp-step-shapes">{shapes}</div>}
+      </li>
+    ))
+  }
+</ol>

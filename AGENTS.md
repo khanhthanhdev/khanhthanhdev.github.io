@@ -14,20 +14,14 @@ A simple, clean, and responsive Jekyll theme for academics.
 
 ## Essential Commands
 
-### Local Development (Docker)
-
-The recommended approach is using Docker.
+The live site is built from [`astro/`](astro/README.md). It reads the posts, projects, policies, bibliography, images and styles from the Jekyll folders at the root. The rest of the Jekyll theme (`_layouts/`, `_includes/`, `_plugins/`) is no longer deployed, except the `_includes/robot-policy/` diagrams, which Astro uses.
 
 ```bash
-# Initial setup & start dev server
-docker compose pull && docker compose up
-# Site runs at http://localhost:8080
-
-# Rebuild after changing dependencies or Dockerfile
-docker compose up --build
-
-# Stop containers and free port 8080
-docker compose down
+npm ci && npm ci --prefix astro # in an orb, .agents/setup has already done this
+npm run dev --prefix astro      # live preview
+npm run build --prefix astro    # writes astro/dist
+npm run test:agentic            # reads astro/dist, so build first
+npx prettier . --check
 ```
 
 ### Pre-Commit Checklist
@@ -44,11 +38,9 @@ Before every commit, you **must** run these steps:
 2.  **Build Locally & Verify:**
 
     ```bash
-    # Rebuild the site
-    docker compose up --build
+    npm run build --prefix astro && npm run test:agentic
 
-    # Verify by visiting http://localhost:8080.
-    # Check navigation, pages, images, and dark mode.
+    # Preview with `npm run dev --prefix astro` and check navigation, pages and images.
     ```
 
 ## Critical Configuration

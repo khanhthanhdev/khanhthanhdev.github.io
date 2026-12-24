@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found" description="Looks like there has been a mistake. Nothing exists here.">
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">Page not found</h1>
+      <p class="post-description">Looks like there has been a mistake. Nothing exists here.</p>
+    </header>
+    <article>
+      <h2>Where to look next</h2>
+      <p>
+        This URL does not identify a published page. Start from the <a href="/">homepage</a>, inspect the
+        <a href="/sitemap.xml">sitemap</a>, or use the <a href="/llms.txt">agent index</a> to find the available content.
+      </p>
+    </article>
+  </div>
+</Base>

@@ -1,0 +1,44 @@
+---
+import { getEntry, render } from "astro:content";
+import PolicyCrumbs from "../../../components/PolicyCrumbs.astro";
+import Base from "../../../layouts/Base.astro";
+import { getPolicies, policyUrl } from "../../../lib/content";
+
+const page = (await getEntry("policyIndex", "robot-policy"))!;
+const { Content } = await render(page);
+const policies = await getPolicies();
+---
+
+<Base title={page.data.title} description={page.data.description}>
+  <link slot="head" rel="stylesheet" href="/assets/css/robot-policy.css" />
+  <div class="post rp">
+    <header class="post-header">
+      <PolicyCrumbs />
+      <h1 class="post-title">{page.data.heading}</h1>
+      <p class="post-description">{page.data.description}</p>
+    </header>
+    <article>
+      <Content />
+      <div class="rp-cards">
+        {
+          policies.map(({ id, data }) => (
+            <a class="card hoverable rp-card" href={policyUrl(id)}>
+              <div class="card-body">
+                <div class="rp-step-count">{data.full_name}</div>
+                <h2 class="card-title">{data.model_name}</h2>
+                <p class="card-text">{data.description}</p>
+                <ul class="rp-specs">
+                  {data.facts.slice(0, 4).map(({ value, label }) => (
+                    <li>
+                      <b>{value}</b> · {label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </article>
+  </div>
+</Base>

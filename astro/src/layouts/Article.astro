@@ -1,0 +1,46 @@
+---
+import katexStyles from "katex/dist/katex.min.css?url";
+import type { MarkdownHeading } from "astro";
+import ArticleTools from "../components/ArticleTools.astro";
+import Contents from "../components/Contents.astro";
+import ContentsSidebar from "../components/ContentsSidebar.astro";
+import type { ArticleData } from "../lib/content";
+import Base from "./Base.astro";
+
+interface Props {
+  data: ArticleData;
+  headings: MarkdownHeading[];
+}
+
+const { data, headings } = Astro.props;
+const { title, description, date, math, css, js, toc } = data;
+const sidebar = Boolean(toc?.sidebar);
+---
+
+<Base title={title} description={description} published={date}>
+  <Fragment slot="head">
+    {math && <link rel="stylesheet" href={katexStyles} />}
+    {css.map((href) => <link rel="stylesheet" href={href} />)}
+    {js.map((src) => <script is:inline defer src={src} />)}
+  </Fragment>
+
+  <div class:list={{ "toc-sidebar-container": sidebar }}>
+    {sidebar && <ContentsSidebar headings={headings} />}
+    <div class="post">
+      <header class="post-header">
+        <h1 class="post-title">{title}</h1>
+        <slot name="meta" />
+      </header>
+      {
+        toc?.beginning && !sidebar && (
+          <nav class="toc-beginning" aria-label="Table of contents">
+            <Contents headings={headings} />
+          </nav>
+        )
+      }
+      <article id="markdown-content" class="post-content"><slot /></article>
+      <slot name="after" />
+    </div>
+  </div>
+  <ArticleTools />
+</Base>

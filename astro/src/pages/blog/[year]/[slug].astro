@@ -1,0 +1,36 @@
+---
+import { render } from "astro:content";
+import PostTags from "../../../components/PostTags.astro";
+import Article from "../../../layouts/Article.astro";
+import { getPosts, longDate, postUrl, yearOf, type Post } from "../../../lib/content";
+import { slugOf } from "../../../lib/posts.mjs";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { year: yearOf(post.data.date), slug: slugOf(post.id) },
+    props: { post, next: posts.filter(({ id }) => id !== post.id).slice(0, 5) },
+  }));
+}
+
+interface Props {
+  post: Post;
+  next: Post[];
+}
+
+const { post, next } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<Article data={post.data} headings={headings}>
+  <Fragment slot="meta">
+    <p class="post-meta">Created in <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time></p>
+    <PostTags post={post} />
+  </Fragment>
+  <Content />
+  <aside class="read-next" slot="after">
+    <h2>Enjoy Reading This Article?</h2>
+    <p>Here are some more articles you might like to read next:</p>
+    <ul>{next.map((other) => <li><a href={postUrl(other)}>{other.data.title}</a></li>)}</ul>
+  </aside>
+</Article>

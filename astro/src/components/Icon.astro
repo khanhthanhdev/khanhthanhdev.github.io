@@ -1,0 +1,15 @@
+---
+import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+
+interface Props {
+  icon: IconDefinition;
+  class?: string;
+}
+
+const { icon, class: className } = Astro.props;
+const [width, height, , , path] = icon.icon;
+---
+
+<i class:list={["icon", className]} aria-hidden="true"
+  ><svg viewBox={`0 0 ${width} ${height}`} fill="currentColor">{[path].flat().map((d) => <path d={d} />)}</svg></i
+>

@@ -1,0 +1,156 @@
+---
+import "@fontsource-variable/roboto";
+import "../styles/global.scss";
+import latinFont from "@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2?url";
+import { faArrowUp, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import Icon from "../components/Icon.astro";
+import Search from "../components/Search.astro";
+import { AUTHOR, NAV, SITE_URL, SOCIAL_LINKS } from "../lib/site";
+
+interface Props {
+  title?: string;
+  description: string;
+  keywords?: string;
+  /** Publication date; its presence marks the page as an article. */
+  published?: Date;
+  bodyClass?: string;
+}
+
+const { title, description, keywords, published, bodyClass } = Astro.props;
+const isHome = Astro.url.pathname === "/";
+const url = new URL(Astro.url.pathname, SITE_URL).href;
+// Project pages belong to works.
+const path = Astro.url.pathname.replace(/^\/projects\//, "/works/");
+const isCurrent = (href: string) => (href === "/" ? isHome : path.startsWith(href));
+
+const university = { "@type": "CollegeOrUniversity", name: "VinUniversity", url: "https://vinuni.edu.vn/" };
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: AUTHOR.name,
+      alternateName: [AUTHOR.nativeName, "Thành Trần", "Thanh Tran", "Khanh Thanh", "khanhthanhdev", "thanhkt"],
+      url: SITE_URL,
+      image: AUTHOR.image,
+      jobTitle: "Electrical and Computer Engineering Student",
+      affiliation: university,
+      sameAs: SOCIAL_LINKS.map(({ href }) => href).filter((href) => href.startsWith("https:")),
+    },
+    { "@type": published ? "BlogPosting" : "WebSite", headline: title ?? AUTHOR.name, description, url, datePublished: published?.toISOString(), image: published && AUTHOR.image, author: { "@id": `${SITE_URL}/#person` } },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${AUTHOR.name}` : `${AUTHOR.name} | ${AUTHOR.nativeName}`}</title>
+    <meta name="author" content={AUTHOR.name} />
+    <meta name="description" content={description} />
+    <meta name="google-site-verification" content="18haL3XuevigPYIw7bV8Wb2PV-vpmGZfnmiNFgq1mRs" />
+    <meta name="msvalidate.01" content="9BD01676291D450B44FD7AE11296134B" />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <link rel="canonical" href={url} />
+    <meta property="og:site_name" content={AUTHOR.name} />
+    <meta property="og:type" content={published ? "article" : "website"} />
+    <meta property="og:title" content={title ?? AUTHOR.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={AUTHOR.image} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@khanhthanhdev" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👨🏻‍💻</text></svg>" />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+    <slot name="head" />
+    <script is:inline define:vars={{ host: new URL(SITE_URL).host }}>
+      // Previews must not count as visits.
+      if (location.host === host) {
+        const counter = document.createElement("script");
+        counter.src = "https://gc.zgo.at/count.js";
+        counter.async = true;
+        counter.dataset.goatcounter = "https://khanhthanhdev.goatcounter.com/count";
+        document.head.append(counter);
+      }
+    </script>
+  </head>
+  <body class:list={["fixed-top-nav", bodyClass]}>
+    <header>
+      <nav class="navbar navbar-light" aria-label="Main">
+        <div class="container">
+          {
+            isHome ? (
+              <div class="navbar-brand social">
+                {SOCIAL_LINKS.map(({ label, href, icon }) => (
+                  <a href={href} aria-label={label} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="external nofollow noopener">
+                    <Icon icon={icon} />
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <a class="navbar-brand" href="/">
+                {AUTHOR.first} <strong>{AUTHOR.last}</strong>
+              </a>
+            )
+          }
+          <button class="navbar-toggler collapsed" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="icon-bar top-bar"></span>
+            <span class="icon-bar middle-bar"></span>
+            <span class="icon-bar bottom-bar"></span>
+          </button>
+          <ul id="nav-links" class="navbar-nav">
+            {
+              NAV.map(({ label, href }) => (
+                <li class:list={["nav-item", { active: isCurrent(href) }]}>
+                  <a class="nav-link" href={href} aria-current={isCurrent(href) ? "page" : undefined}>
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+            <li class="nav-item">
+              <button id="search-toggle" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K /">
+                <span class="nav-link"><span class="search-shortcut">ctrl</span> k <Icon icon={faMagnifyingGlass} /></span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </nav>
+      <div class="reading-progress" aria-hidden="true"></div>
+    </header>
+
+    <slot name="main">
+      <main class="container mt-5"><slot /></main>
+    </slot>
+
+    <footer class="mt-5">
+      <div class="container">&copy; Copyright {new Date().getFullYear()} {AUTHOR.name}</div>
+    </footer>
+
+    <Search />
+    <a class="back-to-top" href="#" aria-label="Back to top" hidden><Icon icon={faArrowUp} /></a>
+
+    <script>
+      const toggler = document.querySelector(".navbar-toggler")!;
+      toggler.addEventListener("click", () => {
+        const collapsed = toggler.classList.toggle("collapsed");
+        toggler.setAttribute("aria-expanded", String(!collapsed));
+      });
+
+      const progress = document.querySelector<HTMLElement>(".reading-progress")!;
+      const backToTop = document.querySelector<HTMLElement>(".back-to-top")!;
+      const showPosition = () => {
+        const distance = document.documentElement.scrollHeight - innerHeight;
+        progress.style.transform = `scaleX(${distance > 0 ? Math.min(scrollY / distance, 1) : 0})`;
+        backToTop.hidden = scrollY < innerHeight;
+      };
+      addEventListener("scroll", showPosition, { passive: true });
+      addEventListener("resize", showPosition);
+      showPosition();
+    </script>
+  </body>
+</html>

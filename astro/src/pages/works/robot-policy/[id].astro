@@ -1,0 +1,187 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import PolicyCrumbs from "../../../components/PolicyCrumbs.astro";
+import PolicySteps from "../../../components/PolicySteps.astro";
+import Base from "../../../layouts/Base.astro";
+import { getPolicies, policyUrl } from "../../../lib/content";
+import { inlineMarkdown, markdown } from "../../../lib/markdown";
+
+// The markup that assets/js/robot-policy/app.js drives; ids, classes and data attributes are its interface.
+export async function getStaticPaths() {
+  const policies = await getPolicies();
+  return policies.map((policy) => ({ params: { id: policy.id }, props: { policy, policies } }));
+}
+
+interface Props {
+  policy: CollectionEntry<"policies">;
+  policies: CollectionEntry<"policies">[];
+}
+
+const { policy, policies } = Astro.props;
+const { title, model_name, full_name, description, facts, policy: timing, steps, training_steps, results, links } = policy.data;
+const { Content } = await render(policy);
+const diagrams = import.meta.glob<string>("../../../../../_includes/robot-policy/*.svg", { query: "?raw", import: "default", eager: true });
+const diagram = (name: string) => diagrams[`../../../../../_includes/robot-policy/${policy.id}-${name}.svg`];
+const lib = "/assets/js/robot-policy";
+---
+
+<Base title={title} description={description} bodyClass="rp rp-nojs">
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/assets/css/screen-works.css" />
+    <link rel="stylesheet" href="/assets/css/robot-policy.css" />
+    <link rel="stylesheet" href={`${lib}/lib/katex/katex.min.css`} />
+    <script is:inline defer src={`${lib}/lib/katex/katex.min.js`}></script>
+    <script is:inline type="module" src={`${lib}/app.js`}></script>
+  </Fragment>
+
+  <main
+    slot="main"
+    id="rp-app"
+    class="rp-app"
+    data-tab="inference"
+    data-asset-url="/assets/robot/nexarm"
+    data-stage-module={`${lib}/stage.js`}
+    data-horizon={timing.horizon}
+    data-execute={timing.execute}
+    data-fps={timing.fps}
+    data-name={model_name}
+  >
+    <script is:inline>
+      document.body.classList.remove("rp-nojs");
+    </script>
+    <div class="rp-visual">
+      <div class="rp-stage" id="rp-stage">
+        <div class="rp-stage-fallback" id="rp-stage-fallback">
+          <strong>NexArm 3D view</strong>
+          <span>Loading the robot model…</span>
+        </div>
+        <div class="rp-stage-tools">
+          <button type="button" id="rp-reset-view" title="Hand the camera back to the guided shots (or double-click the scene)">Reset view</button>
+          <button type="button" id="rp-cams" aria-pressed="false">Hide cameras</button>
+          <button type="button" id="rp-motion" aria-pressed="false">Pause motion</button>
+        </div>
+      </div>
+      <div class="rp-rowsplit" role="separator" aria-orientation="horizontal" aria-label="Resize the 3D view and the diagram" tabindex="0"></div>
+      <div class="rp-diagram" data-for="inference">
+        <Fragment set:html={diagram("pipeline")} />
+        <button type="button" class="rp-whole" data-role="fit" title="Zoom out to the whole diagram">Whole timeline ↔</button>
+      </div>
+      <div class="rp-diagram" data-for="training">
+        <Fragment set:html={diagram("training")} />
+        <button type="button" class="rp-whole" data-role="fit" title="Zoom out to the whole diagram">Whole canvas ↖</button>
+      </div>
+    </div>
+    <div class="rp-splitter" role="separator" aria-orientation="vertical" aria-label="Resize the visual and the text" tabindex="0"></div>
+
+    <div class="rp-read">
+      <div class="rp-read-bar">
+        <nav class="rp-models" aria-label="Policies">
+          {
+            policies.map(({ id, data }) => (
+              <a href={policyUrl(id)} aria-current={id === policy.id ? "page" : undefined}>
+                {data.model_name}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="rp-tabs" role="tablist" aria-label="Sections">
+          <button type="button" role="tab" id="tab-inference" aria-controls="panel-inference" aria-selected="true">Inference</button>
+          <button type="button" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false">Training</button>
+          <button type="button" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false">Results</button>
+        </div>
+        <details class="rp-contents">
+          <summary>Contents</summary>
+          <ol></ol>
+        </details>
+      </div>
+
+      <div class="rp-read-scroll" tabindex="-1">
+        <header class="rp-intro">
+          <PolicyCrumbs model={model_name} />
+          <h1>{model_name} <span class="rp-on">on the NexArm</span></h1>
+          <p class="rp-intro-desc">{full_name}</p>
+        </header>
+
+        <section id="panel-inference" class="rp-panel" role="tabpanel" aria-labelledby="tab-inference">
+          <p class="rp-kicker">Inference · {steps.length} steps</p>
+          <PolicySteps name="inference" steps={steps} />
+        </section>
+
+        <section id="panel-training" class="rp-panel" role="tabpanel" aria-labelledby="tab-training">
+          <p class="rp-kicker">Training · {training_steps.length} steps</p>
+          <PolicySteps name="training" steps={training_steps} />
+          <article class="rp-article">
+            <h2>Training details</h2>
+            <p class="rp-lede">{description}</p>
+            <ul class="rp-specs">
+              {
+                facts.map(({ value, label }) => (
+                  <li>
+                    <b>{value}</b> · {label}
+                  </li>
+                ))
+              }
+            </ul>
+            <Content />
+          </article>
+        </section>
+
+        <section id="panel-results" class="rp-panel" role="tabpanel" aria-labelledby="tab-results">
+          <p class="rp-kicker">Results</p>
+          <article class="rp-article">
+            <h2>Evaluation status</h2>
+            <p><span class:list={["rp-pill", results.measured ? "done" : "pending"]}>{results.measured ? "Measured" : "Not yet measured"}</span></p>
+            <div set:html={await markdown(results.summary)} />
+            <div class="rp-table">
+              <table>
+                <thead>
+                  <tr><th>Metric</th><th>Value</th><th>How it is measured</th></tr>
+                </thead>
+                <tbody>
+                  {
+                    results.metrics.map(async ({ name, value, method }) => (
+                      <tr>
+                        <td>{name}</td>
+                        <td class="num">{value ?? "—"}</td>
+                        <td set:html={await inlineMarkdown(method)} />
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+            <h3>Protocol</h3>
+            <ol>{results.protocol.map(async (rule) => <li set:html={await inlineMarkdown(rule)} />)}</ol>
+            <h3>Code and data</h3>
+            <ul>
+              {
+                links.map(({ url, label, note }) => (
+                  <li>
+                    <a href={url}>{label}</a>
+                    {note && ` · ${note}`}
+                  </li>
+                ))
+              }
+            </ul>
+          </article>
+        </section>
+
+        <p class="rp-foot">
+          3D model: NexArm MJCF and meshes from <a href="https://github.com/khanhthanhdev/lerobot-nexarm">khanhthanhdev/lerobot-nexarm</a>, rendered with three.js.
+          The motion is a scripted bowl-stacking demo solved with inverse kinematics in the browser; the dots show how long one {model_name} action chunk is, not a
+          recorded policy rollout.
+        </p>
+      </div>
+
+      <div class="rp-read-foot">
+        <nav class="rp-pager" aria-label="Steps">
+          <button type="button" data-role="prev" aria-label="Previous step">‹</button>
+          <ol class="rp-pages"></ol>
+          <button type="button" data-role="next" aria-label="Next step">›</button>
+        </nav>
+        <div class="rp-now" aria-live="polite"></div>
+        <div class="rp-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,63 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import PostTags from "../../components/PostTags.astro";
+import Base from "../../layouts/Base.astro";
+import { getPosts, longDate, postUrl, readMinutes, type Post } from "../../lib/content";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const pages = paginate(await getPosts(), { pageSize: 5 });
+  // The first page is /blog/, the others keep Jekyll's /blog/page/N/.
+  return pages.map((page) => ({ ...page, params: { page: page.params.page && `page/${page.params.page}` } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+}
+
+const { currentPage, lastPage, data: posts } = Astro.props.page;
+const pageUrl = (page: number) => (page === 1 ? "/blog/" : `/blog/page/${page}/`);
+const pages = Array.from({ length: lastPage }, (_, index) => index + 1);
+---
+
+<Base
+  title={currentPage === 1 ? "blog" : `blog, page ${currentPage}`}
+  description="Interactive explainers and technical notes by Tran Khanh Thanh on deep learning, computer vision, clustering, mobile robots and more."
+>
+  <div class="post">
+    <header class="post-header">
+      <h1 class="post-title">the kitchen 🍜</h1>
+      <p class="post-meta">these posts serve as technical resources for learning and research</p>
+    </header>
+
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <li>
+            <h3>
+              <a class="post-title" href={postUrl(post)}>
+                {post.data.title}
+              </a>
+            </h3>
+            <p>{post.data.description}</p>
+            <p class="post-meta">
+              {readMinutes(post)} min read &nbsp;&middot;&nbsp; <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
+            </p>
+            <PostTags post={post} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <nav class="pagination" aria-label="Blog pages">
+      {currentPage > 1 && <a href={pageUrl(currentPage - 1)} rel="prev" aria-label="Previous page">&lt;</a>}
+      {
+        pages.map((page) => (
+          <a href={pageUrl(page)} aria-current={page === currentPage ? "page" : undefined}>
+            {page}
+          </a>
+        ))
+      }
+      {currentPage < lastPage && <a href={pageUrl(currentPage + 1)} rel="next" aria-label="Next page">&gt;</a>}
+    </nav>
+  </div>
+</Base>

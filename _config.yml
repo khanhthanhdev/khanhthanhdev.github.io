@@ -163,7 +163,7 @@ kramdown:
       start_line: 1
 
 # Includes & excludes
-include: ["_pages", "_scripts", ".well-known", "_headers"]
+include: ["_pages", "_scripts"]
 exclude:
   - bin/
   - AGENTS.md
@@ -177,9 +177,8 @@ exclude:
   - frames/
   - "Screen Works Visual & Motion Style Guide.md"
   - droid-wiki/
-  - edge/
+  - astro/
   - test/
-  - wrangler.jsonc
   - assets/rendercv/
   # Do not publish stale downloads from earlier template configurations.
   - assets/libs/bootstrap-table/

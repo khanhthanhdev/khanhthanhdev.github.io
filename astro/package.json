@@ -1,0 +1,30 @@
+{
+  "name": "site-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@fontsource-variable/roboto": "^5.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "astro": "^7.5.3",
+    "bibtex-parse": "^2.1.0",
+    "esbuild": "^0.28.2",
+    "katex": "^0.16.47",
+    "mdast-util-to-string": "^4.0.0",
+    "mermaid": "^13.0.0",
+    "rehype-external-links": "^3.0.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sass": "^1.109.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  }
+}
