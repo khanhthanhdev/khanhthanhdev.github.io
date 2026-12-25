@@ -5,10 +5,10 @@
 /* purgecss start ignore */
 
 .blood-figure {
-  --blood-red: #d1344a;
-  --blood-red-dark: #8f1d2e;
-  --blood-ok: #1e8e4e;
-  --blood-bad: #c0392b;
+  --blood-red: var(--fig-red);
+  --blood-red-dark: var(--fig-red-dark);
+  --blood-ok: var(--fig-green-dark);
+  --blood-bad: var(--fig-red-dark);
 
   position: relative;
   margin: 2.5rem 0 0.75rem;

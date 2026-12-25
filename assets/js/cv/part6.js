@@ -44,8 +44,8 @@
 
   // Heat over a photo: the photo in dimmed grey, red where grid > 0 and blue where < 0, full colour at ±range. The
   // grid (any size) is stretched over the photo smoothly. Fixed colours, like the photos themselves.
-  const HOT = [226, 60, 40];
-  const COLD = [40, 110, 226];
+  const HOT = [184, 64, 78];
+  const COLD = [47, 95, 141];
   function overlay(p, grid, range) {
     const n = grid.length;
     const at = (i, j) => grid[Math.max(0, Math.min(n - 1, i))][Math.max(0, Math.min(n - 1, j))];

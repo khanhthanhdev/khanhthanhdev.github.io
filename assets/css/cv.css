@@ -68,7 +68,7 @@
 .tf-svg .cv-tag {
   font-size: 11px;
   font-weight: 700;
-  fill: var(--cl, var(--tf-ink));
+  fill: var(--cl-dark, var(--tf-ink));
 }
 
 /* a window drawn over a matrix: a filter's current position, a pooling block */
@@ -137,7 +137,7 @@
 }
 
 .cv-arrow.is-num {
-  stroke: var(--cl-3);
+  stroke: var(--fig-orange-dark);
   stroke-dasharray: 4 3;
 }
 
@@ -157,13 +157,13 @@
   --cv-o: var(--tf-ink);
 }
 .cv-o1 {
-  --cv-o: var(--cl-3);
+  --cv-o: var(--fig-orange-dark);
 }
 .cv-o2 {
-  --cv-o: var(--cl-4);
+  --cv-o: var(--fig-purple);
 }
 .cv-o3 {
-  --cv-o: var(--cl-2);
+  --cv-o: var(--fig-green-dark);
 }
 
 .cv-path[class*="cv-o"],
@@ -238,14 +238,14 @@
 }
 
 .tf-svg .cv-fwd {
-  fill: var(--cl-2);
+  fill: var(--fig-green-dark);
   font-family: var(--tf-mono);
   font-size: 12px;
   font-weight: 700;
 }
 
 .tf-svg .cv-bwd {
-  fill: var(--cl-1);
+  fill: var(--fig-red-dark);
   font-family: var(--tf-mono);
   font-size: 12px;
   font-weight: 700;

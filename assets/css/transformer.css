@@ -11,17 +11,17 @@
   --tf-grid: #dfdfdf;
   --tf-ink: #18181b;
   --tf-muted: #5f636b;
-  --tf-accent: #1f55ff;
-  --tf-marker: #fde047;
-  --tf-neg: #1342ff;
-  --tf-pos: #e7000b;
+  --tf-accent: var(--fig-blue-dark);
+  --tf-marker: var(--fig-gold);
+  --tf-neg: var(--fig-blue-dark);
+  --tf-pos: var(--fig-red);
   --tf-prob: #18181b;
   --tf-masked: #ffffff;
-  --tf-q: #9810fa;
-  --tf-k: #1e9e57;
-  --tf-v: #d9730d;
-  --tf-enc: #1342ff;
-  --tf-dec: #bb321e;
+  --tf-q: var(--fig-purple-dark);
+  --tf-k: var(--fig-green-dark);
+  --tf-v: var(--fig-orange-dark);
+  --tf-enc: var(--fig-blue-dark);
+  --tf-dec: var(--fig-orange);
   --tf-font: "DM Sans", system-ui, sans-serif;
   --tf-mono: "Noto Sans Mono", ui-monospace, monospace;
   --tf-travel: 700ms;
@@ -672,23 +672,23 @@ html[data-theme="dark"] {
 
 /* The paper's Figure 1 tints, kept light: attention, feed-forward, Add & Norm, embeddings, output layers. */
 .tf-box-attn {
-  fill: color-mix(in srgb, var(--tf-v) 14%, var(--tf-paper));
+  fill: var(--fig-orange-tint);
 }
 
 .tf-box-ffn {
-  fill: color-mix(in srgb, var(--tf-enc) 10%, var(--tf-paper));
+  fill: var(--fig-blue-tint);
 }
 
 .tf-box-norm {
-  fill: color-mix(in srgb, var(--tf-marker) 28%, var(--tf-paper));
+  fill: var(--fig-gold-tint);
 }
 
 .tf-box-embed {
-  fill: color-mix(in srgb, var(--tf-pos) 10%, var(--tf-paper));
+  fill: var(--fig-red-tint);
 }
 
 .tf-box-out {
-  fill: color-mix(in srgb, var(--tf-k) 14%, var(--tf-paper));
+  fill: var(--fig-green-tint);
 }
 
 .tf-box-op {
@@ -893,17 +893,17 @@ html[data-theme="dark"] {
 }
 
 .tf-head-q {
-  fill: color-mix(in srgb, var(--tf-q) 20%, var(--tf-paper));
+  fill: var(--fig-purple-tint);
   stroke: var(--tf-q);
 }
 
 .tf-head-k {
-  fill: color-mix(in srgb, var(--tf-k) 25%, var(--tf-paper));
+  fill: var(--fig-green-tint);
   stroke: var(--tf-k);
 }
 
 .tf-head-v {
-  fill: color-mix(in srgb, var(--tf-v) 25%, var(--tf-paper));
+  fill: var(--fig-orange-tint);
   stroke: var(--tf-v);
 }
 

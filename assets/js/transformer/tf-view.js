@@ -215,7 +215,7 @@
         } else {
           c.rect.style.fill = "var(--tf-cell)";
         }
-        c.g.classList.toggle("is-strong", p > 0.6);
+        c.g.classList.toggle("is-strong", p > (kind === "signed" ? 0.9 : 0.6));
         c.g.classList.toggle("is-masked", v === -Infinity);
         if (c.text) c.text.textContent = kind === "prob" && v !== -Infinity ? fmt(v) : fmt(v, opts.digits ?? 2);
       });

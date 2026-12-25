@@ -5,14 +5,14 @@
 /* purgecss start ignore */
 
 :root {
-  --cl-0: #1f55ff;
-  --cl-1: #e7000b;
-  --cl-2: #1e9e57;
-  --cl-3: #d9730d;
-  --cl-4: #9810fa;
-  --cl-5: #0891b2;
-  --cl-6: #c026d3;
-  --cl-7: #65a30d;
+  --cl-0: var(--fig-blue);
+  --cl-1: var(--fig-orange);
+  --cl-2: var(--fig-green);
+  --cl-3: var(--fig-gold);
+  --cl-4: var(--fig-purple);
+  --cl-5: var(--fig-red);
+  --cl-6: var(--fig-blue-dark);
+  --cl-7: var(--fig-gold-dark);
   --cl-none: #a1a1aa;
 }
 
@@ -30,30 +30,39 @@ html[data-theme="dark"] {
 
 .cl-c0 {
   --cl: var(--cl-0);
+  --cl-dark: var(--fig-blue-dark);
 }
 .cl-c1 {
   --cl: var(--cl-1);
+  --cl-dark: var(--fig-orange-dark);
 }
 .cl-c2 {
   --cl: var(--cl-2);
+  --cl-dark: var(--fig-green-dark);
 }
 .cl-c3 {
   --cl: var(--cl-3);
+  --cl-dark: var(--fig-gold-dark);
 }
 .cl-c4 {
   --cl: var(--cl-4);
+  --cl-dark: var(--fig-purple-dark);
 }
 .cl-c5 {
   --cl: var(--cl-5);
+  --cl-dark: var(--fig-red-dark);
 }
 .cl-c6 {
   --cl: var(--cl-6);
+  --cl-dark: var(--fig-blue-dark);
 }
 .cl-c7 {
   --cl: var(--cl-7);
+  --cl-dark: var(--fig-gold-dark);
 }
 .cl-none {
   --cl: var(--cl-none);
+  --cl-dark: var(--tf-muted);
 }
 
 /* ------------------------------------------------------------ stage chrome */
@@ -174,7 +183,7 @@ html[data-theme="dark"] {
 .cl-ellipse {
   fill: var(--cl);
   fill-opacity: 0.08;
-  stroke: var(--cl);
+  stroke: var(--cl-dark);
   stroke-width: 1.6;
   pointer-events: none;
 }
@@ -249,7 +258,7 @@ html[data-theme="dark"] {
 }
 
 .cl-tree path.is-on {
-  stroke: var(--cl, var(--tf-ink));
+  stroke: var(--cl-dark, var(--tf-ink));
   stroke-width: 2;
 }
 

@@ -30,6 +30,26 @@
   --sw-c-state: #bb321e;
   --sw-c-latent: #f9426a;
   --sw-c-text: #9810fa;
+  /* data colours for the blog figures: the plain shade fills shapes, -tint is a background, -dark is for text and
+     thin lines. Blue, orange, green and gold are the PRISM figure's palette. */
+  --fig-blue: #6a9bcc;
+  --fig-blue-tint: #d9e5f0;
+  --fig-blue-dark: #2f5f8d;
+  --fig-orange: #d97757;
+  --fig-orange-tint: #f6dfd5;
+  --fig-orange-dark: #a34a2e;
+  --fig-green: #788c5d;
+  --fig-green-tint: #e0e6d4;
+  --fig-green-dark: #4d5f36;
+  --fig-gold: #c98f35;
+  --fig-gold-tint: #f3e5c8;
+  --fig-gold-dark: #80560f;
+  --fig-red: #b8404e;
+  --fig-red-tint: #f3d9dc;
+  --fig-red-dark: #8f2438;
+  --fig-purple: #8d6fb5;
+  --fig-purple-tint: #e6deef;
+  --fig-purple-dark: #5f4485;
   /* type */
   --sw-font: "DM Sans", system-ui, sans-serif;
   --sw-mono: "Noto Sans Mono", ui-monospace, monospace;

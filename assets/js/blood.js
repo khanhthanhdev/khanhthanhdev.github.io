@@ -5,8 +5,8 @@
 
   const NS = "http://www.w3.org/2000/svg";
   const TYPES = ["O−", "O+", "A−", "A+", "B−", "B+", "AB−", "AB+"];
-  const RED = "#d1344a";
-  const RED_DARK = "#8f1d2e";
+  const RED = "#b8404e";
+  const RED_DARK = "#8f2438";
 
   function h(tag, props = {}, ...children) {
     const node = document.createElement(tag);
@@ -44,9 +44,9 @@
 
   // A small marker shape: A is a triangle, B a square, Rh a dot.
   function marker(kind, x, y) {
-    if (kind === "A") return s("path", { d: `M${x} ${y - 9} L${x + 9} ${y + 7} L${x - 9} ${y + 7} Z`, fill: "#2f6df0" });
-    if (kind === "B") return s("rect", { x: x - 8, y: y - 8, width: 16, height: 16, fill: "#f2a516" });
-    return s("circle", { cx: x, cy: y, r: 6, fill: "#1e8e4e" });
+    if (kind === "A") return s("path", { d: `M${x} ${y - 9} L${x + 9} ${y + 7} L${x - 9} ${y + 7} Z`, fill: "#6a9bcc" });
+    if (kind === "B") return s("rect", { x: x - 8, y: y - 8, width: 16, height: 16, fill: "#c98f35" });
+    return s("circle", { cx: x, cy: y, r: 6, fill: "#788c5d" });
   }
 
   // A red cell is a biconcave disc: a circle with a darker dimple.
@@ -67,7 +67,7 @@
 
   // A Y-shaped antibody, tinted by the marker it attacks.
   function antibody(kind, x, y, delay) {
-    const color = kind === "A" ? "#2f6df0" : kind === "B" ? "#f2a516" : "#1e8e4e";
+    const color = kind === "A" ? "#6a9bcc" : kind === "B" ? "#c98f35" : "#788c5d";
     const g = s("g", { class: "blood-anti", style: `animation-delay:${delay}s`, transform: `translate(${x} ${y})` });
     g.append(s("path", { d: "M0 10 V0 M0 0 L-8 -10 M0 0 L8 -10", stroke: color, "stroke-width": 3, "stroke-linecap": "round", fill: "none" }));
     return g;
@@ -159,7 +159,7 @@
             height: 22,
             rx: 11,
             fill: "none",
-            stroke: good ? "#1e8e4e" : "#8d919a",
+            stroke: good ? "#4d5f36" : "#8d919a",
             "stroke-width": good ? 2 : 1,
             opacity: good ? 1 : 0.5,
           }),

@@ -5,11 +5,11 @@
 /* purgecss start ignore */
 
 :root {
-  --mr-a: #1f55ff;
-  --mr-b: #e7000b;
-  --mr-c: #1e9e57;
-  --mr-d: #d9730d;
-  --mr-e: #9810fa;
+  --mr-a: var(--fig-blue);
+  --mr-b: var(--fig-red);
+  --mr-c: var(--fig-green);
+  --mr-d: var(--fig-orange);
+  --mr-e: var(--fig-purple);
   --mr-floor: #fbfbfa;
   --mr-shape: #d4d4d8;
   --mr-ink: #27272a;
@@ -39,33 +39,50 @@ html[data-theme="dark"] {
 
 /* ------------------------------------------------------------ colour roles */
 
+/* --mr fills shapes, --mr-line draws lines and --mr-text sets labels. Orange lines keep the plain shade, because the
+   dark one reads as red. */
+
 .mr-svg .is-a,
 .tf-figure .is-a {
   --mr: var(--mr-a);
+  --mr-line: var(--fig-blue-dark);
+  --mr-text: var(--fig-blue-dark);
 }
 .mr-svg .is-b,
 .tf-figure .is-b {
   --mr: var(--mr-b);
+  --mr-line: var(--fig-red-dark);
+  --mr-text: var(--fig-red-dark);
 }
 .mr-svg .is-c,
 .tf-figure .is-c {
   --mr: var(--mr-c);
+  --mr-line: var(--fig-green-dark);
+  --mr-text: var(--fig-green-dark);
 }
 .mr-svg .is-d,
 .tf-figure .is-d {
   --mr: var(--mr-d);
+  --mr-line: var(--fig-orange);
+  --mr-text: var(--fig-orange-dark);
 }
 .mr-svg .is-e,
 .tf-figure .is-e {
   --mr: var(--mr-e);
+  --mr-line: var(--fig-purple-dark);
+  --mr-text: var(--fig-purple-dark);
 }
 .mr-svg .is-ink,
 .tf-figure .is-ink {
   --mr: var(--tf-ink);
+  --mr-line: var(--tf-ink);
+  --mr-text: var(--tf-ink);
 }
 .mr-svg .is-muted,
 .tf-figure .is-muted {
   --mr: var(--tf-muted);
+  --mr-line: var(--tf-muted);
+  --mr-text: var(--tf-muted);
 }
 
 /* ------------------------------------------------------------ the room */
@@ -95,7 +112,7 @@ html[data-theme="dark"] {
 
 .mr-path {
   fill: none;
-  stroke: var(--mr, var(--tf-ink));
+  stroke: var(--mr-line, var(--tf-ink));
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -116,7 +133,7 @@ html[data-theme="dark"] {
 
 .mr-dots {
   fill: none;
-  stroke: var(--mr, var(--tf-ink));
+  stroke: var(--mr-line, var(--tf-ink));
   stroke-linecap: round;
 }
 
@@ -132,12 +149,12 @@ html[data-theme="dark"] {
 
 .mr-dot.is-ring {
   fill: none;
-  stroke: var(--mr, var(--tf-ink));
+  stroke: var(--mr-line, var(--tf-ink));
   stroke-width: 2;
 }
 
 .mr-line {
-  stroke: var(--mr, var(--tf-muted));
+  stroke: var(--mr-line, var(--tf-muted));
   stroke-width: 1.4;
 }
 
@@ -150,7 +167,7 @@ html[data-theme="dark"] {
 
 .mr-ray {
   fill: none;
-  stroke: var(--mr, var(--mr-b));
+  stroke: var(--mr-line, var(--fig-red-dark));
   stroke-width: 0.6;
   opacity: 0.45;
 }
@@ -158,7 +175,7 @@ html[data-theme="dark"] {
 .mr-ellipse {
   fill: var(--mr, var(--mr-a));
   fill-opacity: 0.15;
-  stroke: var(--mr, var(--mr-a));
+  stroke: var(--mr-line, var(--fig-blue-dark));
   stroke-width: 1.2;
 }
 
@@ -166,7 +183,7 @@ html[data-theme="dark"] {
 
 .mr-robot .mr-body {
   fill: var(--tf-paper);
-  stroke: var(--mr, var(--tf-ink));
+  stroke: var(--mr-line, var(--tf-ink));
   stroke-width: 1.8;
 }
 
@@ -190,14 +207,14 @@ html[data-theme="dark"] {
 }
 
 .mr-hline {
-  stroke: var(--mr, var(--tf-muted));
+  stroke: var(--mr-line, var(--tf-muted));
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 
 .mr-plot-line {
   fill: none;
-  stroke: var(--mr, var(--tf-ink));
+  stroke: var(--mr-line, var(--tf-ink));
   stroke-width: 1.8;
   stroke-linejoin: round;
 }
@@ -212,7 +229,7 @@ html[data-theme="dark"] {
 
 .mr-svg .mr-label,
 .tf-figure .mr-label {
-  fill: var(--mr, var(--tf-ink));
+  fill: var(--mr-text, var(--tf-ink));
 }
 
 .mr-svg text.is-strong {
@@ -223,12 +240,12 @@ html[data-theme="dark"] {
 
 .mr-box rect {
   fill: var(--tf-cell);
-  stroke: var(--mr, var(--tf-grid));
+  stroke: var(--mr-line, var(--tf-grid));
   stroke-width: 1.4;
 }
 
 .mr-box.is-on rect {
-  stroke: var(--mr, var(--tf-accent));
+  stroke: var(--mr-line, var(--tf-accent));
   stroke-width: 2.2;
 }
 
@@ -243,7 +260,7 @@ html[data-theme="dark"] {
 }
 
 .mr-arrow line {
-  stroke: var(--mr, var(--tf-muted));
+  stroke: var(--mr-line, var(--tf-muted));
   stroke-width: 1.5;
 }
 
@@ -253,7 +270,7 @@ html[data-theme="dark"] {
 
 .mr-wave {
   fill: none;
-  stroke: var(--mr, var(--tf-ink));
+  stroke: var(--mr-line, var(--tf-ink));
   stroke-width: 1.8;
 }
 

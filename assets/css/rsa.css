@@ -5,8 +5,8 @@
 /* purgecss start ignore */
 
 .rsa-figure {
-  --rsa-ok: #1e8e4e;
-  --rsa-bad: #c0392b;
+  --rsa-ok: var(--fig-green-dark);
+  --rsa-bad: var(--fig-red-dark);
 
   position: relative;
   margin: 2.5rem 0 0.75rem;
