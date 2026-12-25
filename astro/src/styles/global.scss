@@ -815,5 +815,5 @@ article figure > .zoom-button:has(> svg) {
   }
 }
 
-// Last, so the blog can override everything above.
-@include meta.load-css("../../../_sass/explainer");
+// Last, so it can override everything above.
+@include meta.load-css("../../../_sass/minimal");

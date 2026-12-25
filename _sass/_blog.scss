@@ -180,21 +180,6 @@
     margin-bottom: 0.75rem;
     color: var(--global-text-color-light);
   }
-
-  // Quieter link buttons than the other publication lists.
-  .publications ol.bibliography li .links .btn {
-    margin-right: 1rem;
-    padding: 0;
-    border: 0;
-    box-shadow: none;
-    color: var(--global-theme-color);
-    font-size: 0.85rem;
-    text-transform: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
 .works-list {

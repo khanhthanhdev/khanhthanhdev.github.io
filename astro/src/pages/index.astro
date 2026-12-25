@@ -17,15 +17,17 @@ const latest = (await getProjects()).sort((a, b) => b.data.date.getTime() - a.da
   <div class="post">
     <header class="post-header">
       <h1 class="post-title">{AUTHOR.first} <strong>{AUTHOR.last}</strong></h1>
-      <p>{about.data.subtitle}</p>
+      <p class="post-lead">{about.data.subtitle}</p>
     </header>
 
     <article>
+      <div id="markdown-content">
       <div class="profile">
         <Image src={portrait} alt={AUTHOR.name} class="raised" widths={[270, 540, 810]} sizes="(min-width: 930px) 270px, (min-width: 576px) 30vw, 95vw" loading="eager" fetchpriority="high" />
         <div class="more-info"><p>VinUniversity, Vietnam</p></div>
       </div>
       <Content />
+      </div>
 
       <section class="home-section">
         <h2>news</h2>

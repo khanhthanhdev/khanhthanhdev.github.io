@@ -19,7 +19,7 @@ const headings = sections.map((text) => ({ depth: 2, slug: slug(text), text }));
     <div class="post">
       <header class="post-header">
         <h1 class="post-title">CV</h1>
-        <p class="post-description">{description}</p>
+        <p class="post-lead">{description}</p>
         <a href={cv_pdf} target="_blank"><Icon icon={faFilePdf} /> View my PDF CV</a>
       </header>
       <article class="resume">

@@ -22,7 +22,8 @@ interface Props {
 
 const { title, description, keywords, published, bodyClass } = Astro.props;
 const isHome = Astro.url.pathname === "/";
-const isBlog = Astro.url.pathname.startsWith("/blog/");
+// Pages in the style of _sass/_minimal.scss; project and robot policy pages keep the older one.
+const isMinimal = ["/", "/works/", "/cv/"].includes(Astro.url.pathname) || Astro.url.pathname.startsWith("/blog/");
 const url = new URL(Astro.url.pathname, SITE_URL).href;
 // Project pages belong to works.
 const path = Astro.url.pathname.replace(/^\/projects\//, "/works/");
@@ -69,7 +70,7 @@ const structuredData = {
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@khanhthanhdev" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👨🏻‍💻</text></svg>" />
-    <link rel="preload" href={isBlog ? sourceSerif : roboto} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={isMinimal ? sourceSerif : roboto} as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
     <slot name="head" />
     <script is:inline define:vars={{ host: new URL(SITE_URL).host }}>
@@ -83,7 +84,7 @@ const structuredData = {
       }
     </script>
   </head>
-  <body class:list={["fixed-top-nav", bodyClass, { blog: isBlog }]}>
+  <body class:list={["fixed-top-nav", bodyClass, { minimal: isMinimal }]}>
     <header>
       <nav class="navbar navbar-light" aria-label="Main">
         <div class="container">
