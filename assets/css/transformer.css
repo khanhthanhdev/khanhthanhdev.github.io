@@ -775,40 +775,6 @@ html[data-theme="dark"] {
   padding: 2px 0;
 }
 
-/* ------------------------------------------------------------ series navigation */
-
-.tf-series {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 1.5rem 0;
-  padding: 10px 0;
-  border-top: 1px solid var(--tf-grid);
-  border-bottom: 1px solid var(--tf-grid);
-  font-family: var(--tf-font);
-  font-size: 0.85rem;
-}
-
-.tf-series .tf-label {
-  flex-basis: 100%;
-}
-
-.tf-series a,
-.tf-series span {
-  color: var(--tf-muted);
-}
-
-.tf-series [aria-current="page"] {
-  color: var(--tf-ink);
-}
-
-.tf-series b {
-  margin-right: 4px;
-  color: var(--tf-accent);
-  font-family: var(--tf-mono);
-  font-weight: 400;
-}
-
 /* ------------------------------------------------------------ figures in the "Going deeper" sections */
 
 .tf-figure {

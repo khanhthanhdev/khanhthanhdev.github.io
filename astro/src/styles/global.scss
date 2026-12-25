@@ -8,6 +8,7 @@
 @use "../../../_sass/blog";
 @use "../../../_sass/toc-sidebar";
 @use "../../../_sass/footer";
+@use "sass:meta";
 
 *,
 *::before,
@@ -813,3 +814,6 @@ article figure > .zoom-button:has(> svg) {
     display: block;
   }
 }
+
+// Last, so the blog can override everything above.
+@include meta.load-css("../../../_sass/explainer");

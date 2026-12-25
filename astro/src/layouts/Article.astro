@@ -34,7 +34,10 @@ const sidebar = Boolean(toc?.sidebar);
       {
         toc?.beginning && !sidebar && (
           <nav class="toc-beginning" aria-label="Table of contents">
-            <Contents headings={headings} />
+            <details>
+              <summary>Contents</summary>
+              <Contents headings={headings} />
+            </details>
           </nav>
         )
       }

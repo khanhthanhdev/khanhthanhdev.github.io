@@ -9,16 +9,18 @@ const CLASS_LINE = /^\{:((?:\s*\.[\w-]+)+)\s*\}$/;
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-function seriesNav(key, currentId, posts) {
+/** A list of the parts that opens from a summary line; at the end of a post it starts open. */
+function seriesNav(key, currentId, posts, open) {
   const series = SERIES[key];
   if (!series) throw new Error(`Unknown series include "${key}-series.liquid"; add it to src/lib/series.mjs`);
   const items = series.parts.map((title, index) => {
-    const label = `<b>${index + 1}</b>${title}`;
     const post = posts.find(({ series: id, part }) => id === series.id && part === index + 1);
-    if (!post) return `<span>${label} · soon</span>`;
-    return post.id === currentId ? `<span aria-current="page">${label}</span>` : `<a href="${post.url}">${label}</a>`;
+    if (!post) return `<li><span>${title} · soon</span></li>`;
+    return post.id === currentId ? `<li><span aria-current="page">${title}</span></li>` : `<li><a href="${post.url}">${title}</a></li>`;
   });
-  return `<nav class="tf-series" aria-label="Series: ${series.name}">\n<span class="tf-label">Series · ${series.name}</span>\n${items.join("\n")}\n</nav>`;
+  const { part } = posts.find(({ id }) => id === currentId);
+  const summary = `<summary>${series.name} · part ${part} of ${series.parts.length}</summary>`;
+  return `<nav class="tf-series" aria-label="Series: ${series.name}">\n<details${open ? " open" : ""}>${summary}\n<ol>\n${items.join("\n")}\n</ol>\n</details>\n</nav>`;
 }
 
 /** Written as a Markdown image, so Astro resizes it and adds its dimensions. */
@@ -36,7 +38,7 @@ function convert(markdown, id, posts) {
       if (!post) throw new Error(`post_url points to "${name}", which is not a published post`);
       return post.url;
     })
-    .replace(/\{%\s*include\s+(\w+)-series\.liquid\s*%\}/g, (_, key) => seriesNav(key, id, posts))
+    .replace(/\{%\s*include\s+(\w+)-series\.liquid\s*%\}/g, (_, key, offset, text) => seriesNav(key, id, posts, text.slice(0, offset).trim() !== ""))
     .replace(/\{%\s*include\s+figure\.liquid\s+(.*?)\s*%\}/g, (_, attributes) => figure(attributes))
     .replace(/\{\{\s*'([^']+)'\s*\|\s*relative_url\s*(?:\|\s*bust_file_cache\s*)?\}\}/g, "$1")
     // Kramdown parses Markdown inside these tags; here a blank line after the tag does the same.

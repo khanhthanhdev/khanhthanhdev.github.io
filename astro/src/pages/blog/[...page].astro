@@ -1,11 +1,10 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
-import PostTags from "../../components/PostTags.astro";
 import Base from "../../layouts/Base.astro";
 import { getPosts, longDate, postUrl, readMinutes, type Post } from "../../lib/content";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const pages = paginate(await getPosts(), { pageSize: 5 });
+  const pages = paginate(await getPosts(), { pageSize: 10 });
   // The first page is /blog/, the others keep Jekyll's /blog/page/N/.
   return pages.map((page) => ({ ...page, params: { page: page.params.page && `page/${page.params.page}` } }));
 }) satisfies GetStaticPaths;
@@ -26,7 +25,7 @@ const pages = Array.from({ length: lastPage }, (_, index) => index + 1);
   <div class="post">
     <header class="post-header">
       <h1 class="post-title">the kitchen 🍜</h1>
-      <p class="post-meta">these posts serve as technical resources for learning and research</p>
+      <p class="post-lead">these posts serve as technical resources for learning and research</p>
     </header>
 
     <ul class="post-list">
@@ -40,9 +39,8 @@ const pages = Array.from({ length: lastPage }, (_, index) => index + 1);
             </h3>
             <p>{post.data.description}</p>
             <p class="post-meta">
-              {readMinutes(post)} min read &nbsp;&middot;&nbsp; <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>
+              <time datetime={post.data.date.toISOString()}>{longDate(post.data.date)}</time>{readMinutes(post)} min read
             </p>
-            <PostTags post={post} />
           </li>
         ))
       }

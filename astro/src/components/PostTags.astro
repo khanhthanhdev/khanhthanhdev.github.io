@@ -1,7 +1,5 @@
 ---
-import { faCalendar, faHashtag, faTag } from "@fortawesome/free-solid-svg-icons";
 import { archivePath, yearOf, type Post } from "../lib/content";
-import Icon from "./Icon.astro";
 
 interface Props {
   post: Post;
@@ -12,9 +10,7 @@ const year = yearOf(date);
 ---
 
 <p class="post-tags">
-  <a href={archivePath("year", year)}><Icon icon={faCalendar} /> {year}</a>
-  {tags.length > 0 && <span>&middot;</span>}
-  {tags.map((tag) => <a href={archivePath("tag", tag)}><Icon icon={faHashtag} /> {tag}</a>)}
-  {categories.length > 0 && <span>&middot;</span>}
-  {categories.map((category) => <a href={archivePath("category", category)}><Icon icon={faTag} /> {category}</a>)}
+  {categories.map((category) => <a href={archivePath("category", category)}>{category}</a>)}
+  {tags.map((tag) => <a href={archivePath("tag", tag)}>#{tag}</a>)}
+  <a href={archivePath("year", year)}>{year}</a>
 </p>

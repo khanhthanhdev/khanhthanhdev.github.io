@@ -1,5 +1,4 @@
 ---
-import { faHashtag } from "@fortawesome/free-solid-svg-icons";
 import Archive from "../../../components/Archive.astro";
 import { getPosts, groupPosts } from "../../../lib/content";
 
@@ -11,4 +10,4 @@ export async function getStaticPaths() {
 const { name, posts } = Astro.props;
 ---
 
-<Archive name={name} icon={faHashtag} lead="an archive of posts with this tag" description={`Posts by Tran Khanh Thanh tagged ${name}.`} posts={posts} />
+<Archive name={name} lead="an archive of posts with this tag" description={`Posts by Tran Khanh Thanh tagged ${name}.`} posts={posts} />
