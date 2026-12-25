@@ -8,7 +8,8 @@ import { readPostIndex } from "./src/lib/posts.mjs";
 
 export default defineConfig({
   site: "https://khanhthanhdev.github.io",
-  trailingSlash: "always",
+  // Not "always": the dev server would then answer 404 for the files under /assets/, whose route has no extension.
+  trailingSlash: "ignore",
   redirects: { "/publications/": "/works/#research", "/projects/": "/works/#projects" },
   markdown: {
     syntaxHighlight: { type: "shiki", excludeLangs: ["math", "mermaid"] },
