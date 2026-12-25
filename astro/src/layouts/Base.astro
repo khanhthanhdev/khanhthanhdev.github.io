@@ -22,8 +22,8 @@ interface Props {
 
 const { title, description, keywords, published, bodyClass } = Astro.props;
 const isHome = Astro.url.pathname === "/";
-// Pages in the style of _sass/_minimal.scss; project and robot policy pages keep the older one.
-const isMinimal = ["/", "/works/", "/cv/"].includes(Astro.url.pathname) || Astro.url.pathname.startsWith("/blog/");
+// Pages in the style of _sass/_minimal.scss; robot policy pages keep the older one.
+const isMinimal = ["/", "/works/", "/cv/"].includes(Astro.url.pathname) || /^\/(blog|projects)\//.test(Astro.url.pathname);
 const url = new URL(Astro.url.pathname, SITE_URL).href;
 // Project pages belong to works.
 const path = Astro.url.pathname.replace(/^\/projects\//, "/works/");

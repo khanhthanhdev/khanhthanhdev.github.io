@@ -1,5 +1,5 @@
 /*******************************************************************************
- * About, works, CV and blog: serif text in one narrow column on white, wide figures, and blue as the only accent.
+ * About, works, CV, blog and projects: serif text in one narrow column on white, wide figures, and blue as the only accent.
  * Astro's Base layout sets the .minimal class on these pages.
  ******************************************************************************/
 
@@ -153,8 +153,12 @@ $figure-width: 1000px; // The widest a figure gets beside the contents.
     text-wrap: pretty;
   }
 
-  .post-meta time::after {
+  .post-meta:not(.project-links) time::after {
     content: "\00a0\00a0·\00a0\00a0";
+  }
+
+  .post-meta span {
+    color: inherit;
   }
 
   .post-tags {
@@ -162,6 +166,10 @@ $figure-width: 1000px; // The widest a figure gets beside the contents.
     margin-top: 2rem;
     margin-bottom: 0;
     padding: 0;
+  }
+
+  .post-header .post-tags {
+    margin-top: 0.5rem;
   }
 
   // Text column. Figures keep the full width of the page.
@@ -250,6 +258,7 @@ $figure-width: 1000px; // The widest a figure gets beside the contents.
 
     :not(pre) > code {
       color: var(--global-text-color);
+      overflow-wrap: anywhere;
     }
 
     > table:not([class]) {
@@ -269,13 +278,27 @@ $figure-width: 1000px; // The widest a figure gets beside the contents.
         color: var(--global-text-color-light);
         font-size: 0.8125rem;
         font-weight: 500;
+
+        &:not([align]) {
+          text-align: left;
+        }
       }
     }
 
-    [class$="-caption"] {
+    // The heading already marks the break.
+    > hr:has(+ h2) {
+      display: none;
+    }
+
+    [class$="-caption"],
+    > figure:not([class]) > figcaption {
       font-family: $sans;
       font-size: 0.875rem;
       line-height: 1.5;
+    }
+
+    > figure:not([class]) > figcaption {
+      color: var(--global-text-color-light);
     }
   }
 
