@@ -128,7 +128,8 @@ html[data-theme="dark"] .blood-figure {
 
 @keyframes blood-bob {
   50% {
-    transform: translateY(-6px);
+    /* Not transform, which would replace the position in the SVG attribute. */
+    translate: 0 -6px;
   }
 }
 
