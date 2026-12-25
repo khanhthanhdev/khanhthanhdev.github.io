@@ -10,10 +10,10 @@ export type Post = CollectionEntry<"posts">;
 /** Front matter that posts and projects share. */
 export type ArticleData = (Post | CollectionEntry<"projects">)["data"];
 
-/** Published posts, newest first; posts from one day keep Jekyll's reverse file-name order. */
+/** Published posts, newest first; posts from one day go by file name, last first, with part 10 after part 9. */
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection("posts", ({ data }) => data.published);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || (a.id < b.id ? 1 : -1));
+  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id, "en", { numeric: true }));
 }
 
 export const longDate = (date: Date) => date.toLocaleDateString("en-US", { dateStyle: "long", timeZone: "Asia/Ho_Chi_Minh" });
